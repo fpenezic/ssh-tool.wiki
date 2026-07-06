@@ -4,7 +4,7 @@
 
 _The connection tree with folders, favorites (Quick Access), and tag filters._
 
-## 3. Connections tree
+## Connections tree
 
 ### Structure
 
@@ -177,7 +177,7 @@ Below the editor:
   system-terminal launcher prefers Windows Terminal on Windows,
   Terminal.app on macOS, and falls through gnome-terminal /
   konsole / xfce4-terminal / xterm / alacritty on Linux.
-- **Port forwards** - see [Port forwards](Networking-and-Tunnels#7-port-forwards).
+- **Port forwards** - see [Port forwards](Networking-and-Tunnels#port-forwards).
 
 ### Empty state
 
@@ -194,7 +194,7 @@ Cold load shows pulsing skeleton rows instead of a blank panel.
 <a id="credentials"></a>
 
 
-## 4. Credentials
+## Credentials
 
 The Credentials view mirrors the Connections layout: folder tree on
 the left, credential editor on the right.
@@ -310,7 +310,7 @@ Credentials accept the same custom-icon upload as connections.
 <a id="terminal-sessions"></a>
 
 
-## 16. Color tags and visual cues
+## Color tags and visual cues
 
 `color_tag` is a free-form colour string set on a folder or a
 connection. Override semantics:
@@ -335,7 +335,7 @@ obvious without reading hostnames.
 <a id="custom-icons"></a>
 
 
-## 17. Custom icons
+## Custom icons
 
 Both connections and folders accept a custom icon - PNG, SVG, JPG,
 WebP, or GIF, up to 256 KB. Set via the **Icon** field in the editor:

@@ -4,7 +4,7 @@
 
 _WireGuard, NetBird and Tailscale profiles. NetBird and Tailscale install as one-click plugins._
 
-## 7. Port forwards
+## Port forwards
 
 Below the connection editor: **Port forwards** section. Three kinds:
 
@@ -68,7 +68,7 @@ SSH session and starts the tunnel if needed.
 <a id="network-profiles"></a>
 
 
-## 7b. Network profiles (WireGuard / NetBird / Tailscale)
+## Network profiles (WireGuard / NetBird / Tailscale)
 
 A network profile routes a connection's **first SSH hop** through an
 overlay VPN, so you can reach hosts that only live on a private
@@ -216,7 +216,7 @@ stops checking in.
 <a id="broadcast-input"></a>
 
 
-## 13. Live tcpdump panel
+## Live tcpdump panel
 
 For when you want to see traffic on a remote interface without
 juggling a second terminal.
@@ -389,7 +389,7 @@ Limits:
 <a id="http-tool"></a>
 
 
-## 14. HTTP / SOAP request tool
+## HTTP / SOAP request tool
 
 For when you need to hit an HTTP endpoint that's only reachable from
 inside the remote network - or you just want a quick request panel

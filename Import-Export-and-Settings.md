@@ -2,7 +2,7 @@
 
 ![Settings](images/settings.png)
 
-## 18. Import / Export
+## Import / Export
 
 All import/export flows live in **Settings → Import / Export**.
 The **Import** section is one page with a source picker at the top:
@@ -136,7 +136,7 @@ to root with a warning.
 <a id="settings"></a>
 
 
-## 19. Settings
+## Settings
 
 Side-nav with grouped panels (last-opened section persists as
 `settings_active_section`):
@@ -238,13 +238,13 @@ Side-nav with grouped panels (last-opened section persists as
 
 ### Appearance → Snippets
 
-CRUD for the command snippet library (see [Snippets](Sessions-and-Transfer#12-snippets-ctrlshiftp)).
+CRUD for the command snippet library (see [Snippets](Sessions-and-Transfer#snippets-ctrlshiftp)).
 Two-column layout - list on the left, editor on the right. Tags
 input is comma-separated.
 
 ### Appearance → Workspaces
 
-CRUD for workspace bundles (see [Workspaces](Sessions-and-Transfer#10-workspaces)). Save
+CRUD for workspace bundles (see [Workspaces](Sessions-and-Transfer#workspaces)). Save
 the current tab set as a new workspace, overwrite an existing one,
 or open / delete. The same actions are available in the status
 bar's Workspaces popover for quicker access.
@@ -362,14 +362,14 @@ See above.
 ### Diagnostics → Logs
 
 In-app live tail of backend log output. Buffer keeps the last 2000
-lines. See [Logs](Import-Export-and-Settings#20-logs).
+lines. See [Logs](Import-Export-and-Settings#logs).
 
 ---
 
 <a id="logs"></a>
 
 
-## 20. Logs
+## Logs
 
 The backend's `log.Printf` output is teed three ways: a ring buffer
 (cap 2000 lines) feeding the live in-app tail, stderr (visible in

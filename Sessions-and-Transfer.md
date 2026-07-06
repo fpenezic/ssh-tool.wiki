@@ -1,6 +1,6 @@
 # Sessions & file transfer
 
-## 5. Terminal sessions
+## Terminal sessions
 
 ### Connecting
 
@@ -164,7 +164,7 @@ remain open don't increment the count.
 <a id="sftp-file-browser"></a>
 
 
-## 6. SFTP file browser
+## SFTP file browser
 
 Open the SFTP browser via the pane toolbar's folder icon - it splits
 the pane to the right and reuses the same SSH session (no extra
@@ -214,7 +214,7 @@ on each row.
 <a id="vnc-console"></a>
 
 
-## 6b. VNC console
+## VNC console
 
 Open a remote desktop or VM console as a tab, rendered in-app by noVNC.
 No external client, no X server, nothing to install. A VNC tab lives in
@@ -263,7 +263,7 @@ console tab to its own window and redocking works like any other tab.
 <a id="port-forwards"></a>
 
 
-## 8. Broadcast input (multi-session)
+## Broadcast input (multi-session)
 
 Broadcast lets keystrokes typed in one session fan out to several
 others simultaneously. Useful for the "run this command on 4 boxes
@@ -362,7 +362,7 @@ everything. Persistence is tracked in `docs/TODO.md`.
 <a id="multi-window"></a>
 
 
-## 9. Multi-window: detach + redock
+## Multi-window: detach + redock
 
 ### Detach a tab to a new window
 
@@ -401,7 +401,7 @@ backend events.
 <a id="workspaces"></a>
 
 
-## 10. Workspaces
+## Workspaces
 
 A workspace is a named bundle of "these tabs in this layout". Useful
 when you regularly bounce between several jobs - production for
@@ -442,7 +442,7 @@ empty.
 <a id="dynamic-inventory"></a>
 
 
-## 12. Snippets (Ctrl+Shift+P)
+## Snippets (Ctrl+Shift+P)
 
 Reusable command snippets you fire into the active terminal - `sudo
 apt update`, `tail -f /var/log/syslog`, `kubectl get pods -A`, etc.
@@ -479,7 +479,7 @@ recency on an empty query.
 <a id="tcpdump"></a>
 
 
-## 15. Connect feedback
+## Connect feedback
 
 Two improvements over plain "connecting…" spinners:
 

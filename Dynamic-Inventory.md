@@ -1,6 +1,6 @@
 # Dynamic inventory
 
-## 10b. Dynamic inventory (Proxmox / Hetzner / DO / Linode / Vultr / Scaleway / EC2 / Ansible)
+## Dynamic inventory (Proxmox / Hetzner / DO / Linode / Vultr / Scaleway / EC2 / Ansible)
 
 A **dynamic folder** auto-populates its contents from an external
 provider on a refresh interval. The entries inside aren't stored

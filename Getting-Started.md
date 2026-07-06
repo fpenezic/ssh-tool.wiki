@@ -2,7 +2,7 @@
 
 ![Vault setup](images/vault-setup.png)
 
-## 1. First launch - vault setup
+## First launch - vault setup
 
 On first launch the app shows a **vault gate**. The vault stores
 credential secrets (passwords, private keys, opkssh material)
@@ -36,7 +36,7 @@ tree is re-protected.
 <a id="layout-overview"></a>
 
 
-## 2. Layout overview
+## Layout overview
 
 The main window has a top tab bar with four sections:
 

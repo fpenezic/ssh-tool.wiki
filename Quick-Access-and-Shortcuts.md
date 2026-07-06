@@ -1,6 +1,6 @@
 # Quick access & shortcuts
 
-## 11. Quick palette (Ctrl+K)
+## Quick palette (Ctrl+K)
 
 **Ctrl+K** (or Cmd+K) opens a fuzzy-search palette across folders,
 connections, dynamic-inventory entries, port-forwards and SOCKS5
@@ -49,7 +49,7 @@ tunnel, launches the isolated browser at the bookmark URL.
 <a id="snippets"></a>
 
 
-## 21. Keyboard shortcuts
+## Keyboard shortcuts
 
 ### Global
 
