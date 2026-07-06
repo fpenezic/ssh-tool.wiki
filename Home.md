@@ -1,1 +1,46 @@
-Welcome to the ssh-tool wiki!
+# ssh-tool
+
+![ssh-tool](images/connections-tree.png)
+
+Cross-platform SSH connection manager: a tree of connections with folders
+and inheritance, an encrypted credential vault, a multi-tab terminal with
+split panes, port forwards (incl. SOCKS5), userspace VPN profiles
+(WireGuard / NetBird / Tailscale), dynamic inventory from a dozen cloud
+and virtualisation providers, opkssh certificate auth, and encrypted
+profile sync. Windows, Linux, macOS, and Android.
+
+Built with Go + [Wails v3](https://v3alpha.wails.io/) and Svelte 5.
+
+## Guide
+
+- **[Getting started](Getting-Started)** - first launch, vault setup, the
+  window layout.
+- **[Connections & credentials](Connections-and-Credentials)** - the
+  connection tree, folders + inheritance, the credential vault, color
+  tags and custom icons.
+- **[Sessions & file transfer](Sessions-and-Transfer)** - terminal tabs
+  and split panes, SFTP, the VNC console, broadcast input, multi-window,
+  workspaces, snippets.
+- **[Networking & tunnels](Networking-and-Tunnels)** - port forwards,
+  WireGuard / NetBird / Tailscale network profiles, the live tcpdump
+  panel, the HTTP/SOAP request tool.
+- **[Dynamic inventory](Dynamic-Inventory)** - live host lists from
+  Proxmox, Hetzner, DigitalOcean, Linode, Vultr, Scaleway, AWS EC2 and
+  Ansible.
+- **[Import / export & settings](Import-Export-and-Settings)** - importing
+  from RDM / ~/.ssh/config / MobaXterm / PuTTY, encrypted backups + sync,
+  the settings reference, logs, storage locations.
+- **[Quick access & shortcuts](Quick-Access-and-Shortcuts)** - the Ctrl+K
+  palette and the full keyboard-shortcut reference.
+- **[Android / mobile](Mobile)** - what the mobile build does and its
+  differences from desktop.
+
+## Install
+
+Grab the latest build for your platform from the
+[Releases](https://github.com/fpenezic/ssh-tool/releases) page. The
+NetBird and Tailscale VPN helpers are optional one-click plugins
+downloaded from within the app (Settings -> Network profiles -> Plugins).
+
+> This wiki is generated from `docs/USER_GUIDE.md` in the repo and tracks
+> the latest release.

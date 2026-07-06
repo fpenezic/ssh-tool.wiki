@@ -1,0 +1,13 @@
+### ssh-tool
+
+- [Home](Home)
+- [Getting started](Getting-Started)
+- [Connections & credentials](Connections-and-Credentials)
+- [Sessions & transfer](Sessions-and-Transfer)
+- [Networking & tunnels](Networking-and-Tunnels)
+- [Dynamic inventory](Dynamic-Inventory)
+- [Import / export & settings](Import-Export-and-Settings)
+- [Quick access & shortcuts](Quick-Access-and-Shortcuts)
+- [Android / mobile](Mobile)
+
+[Releases](https://github.com/fpenezic/ssh-tool/releases) · [Changelog](https://github.com/fpenezic/ssh-tool/blob/main/CHANGELOG.md)
