@@ -1,6 +1,7 @@
 ### ssh-tool
 
 - [Home](Home)
+- [FAQ](FAQ)
 - [Getting started](Getting-Started)
 - [Connections & credentials](Connections-and-Credentials)
 - [Sessions & transfer](Sessions-and-Transfer)

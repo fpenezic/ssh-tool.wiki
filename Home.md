@@ -13,6 +13,8 @@ Built with Go + [Wails v3](https://v3alpha.wails.io/) and Svelte 5.
 
 ## Guide
 
+- **[FAQ](FAQ)** - quick answers: creating a connection, SOCKS5 proxies,
+  bookmarks + instant browser launch, jump hosts, port forwards.
 - **[Getting started](Getting-Started)** - first launch, vault setup, the
   window layout.
 - **[Connections & credentials](Connections-and-Credentials)** - the
