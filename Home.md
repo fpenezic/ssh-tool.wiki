@@ -26,6 +26,9 @@ Built with Go + [Wails v3](https://v3alpha.wails.io/) and Svelte 5.
 - **[Networking & tunnels](Networking-and-Tunnels)** - port forwards,
   WireGuard / NetBird / Tailscale network profiles, the live tcpdump
   panel, the HTTP/SOAP request tool.
+- **[LLM integration (MCP)](LLM-Integration-MCP)** - share a live
+  session with Claude Code / LM Studio to debug together, gated and
+  local-only, with an activity log. Includes a paste-in system prompt.
 - **[Dynamic inventory](Dynamic-Inventory)** - live host lists from
   Proxmox, Hetzner, DigitalOcean, Linode, Vultr, Scaleway, AWS EC2 and
   Ansible.

@@ -6,6 +6,7 @@
 - [Connections & credentials](Connections-and-Credentials)
 - [Sessions & transfer](Sessions-and-Transfer)
 - [Networking & tunnels](Networking-and-Tunnels)
+- [LLM integration (MCP)](LLM-Integration-MCP)
 - [Dynamic inventory](Dynamic-Inventory)
 - [Import / export & settings](Import-Export-and-Settings)
 - [Quick access & shortcuts](Quick-Access-and-Shortcuts)

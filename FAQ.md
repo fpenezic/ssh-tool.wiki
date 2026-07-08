@@ -102,6 +102,17 @@ Auto-mode dials direct when you're on-site and falls back to the tunnel
 when you're remote. See
 [Network profiles](Networking-and-Tunnels#network-profiles-wireguard-netbird-tailscale).
 
+## Can an LLM help me debug a session?
+
+Yes. Turn on **Settings → LLM (MCP) access**, register ssh-tool with your LLM
+client (Claude Code, LM Studio, any MCP client), then click the **robot
+button** on a connected session to share it - read-only or read+run. The LLM
+can then read the terminal, run commands, and open your saved connections, but
+it's gated: read-only commands auto-run and anything that changes state asks
+you to approve first. It's off by default, local-only, and everything the LLM
+does is logged. See [LLM integration (MCP)](LLM-Integration-MCP) - it also has
+a paste-in system prompt for your client.
+
 ## How do I find something fast?
 
 **Ctrl+K** opens the quick palette. It matches connections,
