@@ -26,6 +26,9 @@ Built with Go + [Wails v3](https://v3alpha.wails.io/) and Svelte 5.
 - **[Networking & tunnels](Networking-and-Tunnels)** - port forwards,
   WireGuard / NetBird / Tailscale network profiles, the live tcpdump
   panel, the HTTP/SOAP request tool.
+- **[Share a session to a browser](Session-Sharing)** - let a colleague
+  watch or type into a live session from a plain browser; you approve
+  every guest and compare a word-code. Encrypted, no cloud relay.
 - **[LLM integration (MCP)](LLM-Integration-MCP)** - share a live
   session with Claude Code / LM Studio to debug together, gated and
   local-only, with an activity log. Includes a paste-in system prompt.
