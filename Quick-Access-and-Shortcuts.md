@@ -142,8 +142,9 @@ pre-filled) before sending - for example
 time window. Snippets with no placeholders fire immediately. The values
 are typed each time and never stored.
 
-A fresh install ships a starter set. An existing install isn't touched,
-so add them by hand under **Settings → Snippets** if you want them:
+A fresh install ships a starter set. An existing install isn't touched -
+click **Load defaults** under **Settings → Snippets** to add the ones
+you don't already have (duplicates are skipped). The set:
 
 | Name | Body |
 |------|------|
