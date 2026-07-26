@@ -140,8 +140,24 @@ you fire one that has them, the palette prompts for each value (defaults
 pre-filled) before sending - for example
 `journalctl -u ${svc} --since ${since:-1h}` asks for the unit and the
 time window. Snippets with no placeholders fire immediately. The values
-are typed each time and never stored. A fresh install ships a few
-diagnostic snippets to start from.
+are typed each time and never stored.
+
+A fresh install ships a starter set. An existing install isn't touched,
+so add them by hand under **Settings → Snippets** if you want them:
+
+| Name | Body |
+|------|------|
+| Listening ports | `ss -tlnp` |
+| Service status | `systemctl status ${svc}` |
+| Service logs | `journalctl -u ${svc} --since ${since:-1h} --no-pager` |
+| Tail a log | `tail -f ${path:-/var/log/syslog}` |
+| Kernel messages | `dmesg -T \| tail -40` |
+| Top by memory | `ps aux --sort=-%mem \| head -12` |
+| Compose up | `docker compose up -d` |
+| Compose pull + up | `docker compose pull && docker compose up -d` |
+| Compose logs | `docker compose logs -f --tail=100 ${service}` |
+| Docker containers | `docker ps -a` |
+| Docker disk usage | `docker system df` |
 
 ---
 
