@@ -105,6 +105,24 @@ that wear it.
 - Connecting state shows a small spinning loader; failed connects
   show an ✕ icon on the row (with tooltip carrying the reason).
 
+### Liveness probe
+
+Optionally, connection rows inside folders you have **expanded** show
+a reachability dot (a hollow ○): green when a TCP connect to the SSH
+port succeeds, red when it's refused or times out, blank when the host
+isn't probed. Enable it under **Settings → Network → Liveness probe**
+(off by default; the re-probe interval, default 60s, is configurable
+there).
+
+Only connections in currently-expanded folders are probed, so it stays
+cheap even on a large tree. The probe routes through a connection's
+WireGuard profile or an already-open bastion when there is one and
+never brings a tunnel or bastion up just to probe - a host behind a
+sleeping VPN or an unopened bastion shows no dot rather than a false
+red. Any folder can opt out (**Liveness probe → Off** in its settings,
+inherited by children). A separate toggle extends probing to
+dynamic-inventory hosts (only entries the provider reports as running).
+
 ### Connection editor
 
 Two-column grid (auto-fit on narrow widths). Fields:

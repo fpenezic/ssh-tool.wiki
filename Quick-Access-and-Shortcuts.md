@@ -130,10 +130,18 @@ preserved across edits / reloads.
 
 | Combo | Action |
 |-------|--------|
-| **Ctrl/Cmd+Shift+P** | Open / close |
+| **Ctrl/Cmd+Shift+P** | Open / close (also a button in the pane toolbar) |
 | **↑ / ↓** | Navigate matches |
 | **Enter** | Send highlighted snippet to active terminal |
 | **Esc** | Close |
+
+A snippet body can carry `${var}` or `${var:default}` placeholders. When
+you fire one that has them, the palette prompts for each value (defaults
+pre-filled) before sending - for example
+`journalctl -u ${svc} --since ${since:-1h}` asks for the unit and the
+time window. Snippets with no placeholders fire immediately. The values
+are typed each time and never stored. A fresh install ships a few
+diagnostic snippets to start from.
 
 ---
 

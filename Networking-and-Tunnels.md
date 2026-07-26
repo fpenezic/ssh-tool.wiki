@@ -386,6 +386,32 @@ Limits:
 
 ---
 
+<a id="logtail"></a>
+
+
+## Live log tail
+
+Follow a remote log while you keep working in the terminal. Open it from
+the **file** icon in the pane toolbar (teal, next to the tcpdump icon),
+then pick a source:
+
+- **journalctl** - follow the whole journal or a specific unit
+  (`journalctl -f [-u <unit>]`).
+- **tail file** - follow a path (`tail -F`, which survives log rotation).
+- **Seed lines** - how many existing lines to show before following.
+
+Auth uses the same root/sudo probe as tcpdump (many logs need root); the
+connection's saved password is auto-fed to sudo when available.
+
+Once running, a **filter** box does a live case-insensitive substring
+match, and the view auto-scrolls to the bottom while following (scroll up
+to read history; it stops yanking you down until you return). The stream
+**auto-reconnects** if the remote command drops while the SSH session is
+still up. **Detach** (`⧉`) pops it into its own window so you can watch
+logs while typing - closing that window ends the tail.
+
+---
+
 <a id="http-tool"></a>
 
 
