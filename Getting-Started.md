@@ -2,6 +2,7 @@
 
 ![Vault setup](images/vault-setup.png)
 
+<a id="first-launch"></a>
 ## First launch - vault setup
 
 On first launch the app shows a **vault gate**. The vault stores
@@ -31,11 +32,7 @@ specified idle period. 0 (default) disables. Open terminal sessions
 and port forwards keep running across a lock - only the credential
 tree is re-protected.
 
----
-
 <a id="layout-overview"></a>
-
-
 ## Layout overview
 
 The main window has a top tab bar with four sections:
@@ -82,14 +79,53 @@ right:
   Hidden at zero.
 - Broadcast indicator when a group is active (with member count).
 - Focused connection name + host (Terminal view only).
-- Update-available pill when a newer release is published.
+- **Server status** readout (load / memory / disk / users) for the
+  focused SSH session, when that optional feature is enabled in
+  Settings. Click it for a **System status** popup: CPU load against
+  core count, memory + swap, every real filesystem (pseudo/temp
+  mounts like tmpfs and /boot/efi are hidden), uptime, kernel, and
+  the logged-in users by name. A refresh button re-probes on demand.
+  It reads the remote host of the focused session over a read-only
+  side channel - the same probe the readout uses.
+  - Values turn yellow, then red, near their limit (load per core,
+    memory, disk). The disk figure is the **fullest** filesystem, not
+    only `/`; inode use speaks up the same way when it runs out first.
+  - **More** under a filesystem shows inode use and *Find largest
+    directories* (`du -x`, two levels, only on click, capped at 20 s).
+  - **Processes** tab: the top 5, 10 or 20 by CPU or memory; the row menu copies
+    the PID or command line, or sends SIGTERM / SIGKILL after a
+    confirmation.
+  - **Services** tab: failed, running or all units. Open one for its
+    last journal lines, restart / stop / start, a log tail on it, or
+    `systemctl status` typed into the terminal (you press Enter).
+  - Actions that need root run as the login user first, then through
+    `sudo -n`, then with the connection's stored password; only if all
+    of that fails does the app ask for a sudo password.
+  - A red **N failed** chip appears next to the readout when a systemd
+    unit has failed; it opens the Services tab. A failed unit there has
+    *Ignore on* this host or one of its folders (a folder covers every
+    host below it, dynamic inventory hosts too): it stays listed
+    (greyed, "ignored") but stops counting toward the chip. *Warn about failed
+    systemd units* in Settings turns the chip off everywhere.
+  - **Local shells** show the machine they run on: WSL its distro,
+    PowerShell / cmd read Windows (CPU as a busy percentage), Linux and
+    macOS the machine itself. WSL and Linux shells also get read-only
+    Processes and Services tabs (no kill / restart; ignore per distro).
+- Update-available pill when a newer release is published. Settings ->
+  Updates -> *Channel*: *Stable* (default) offers releases only;
+  *Release candidates* also offers the test builds of the next release
+  (`vX.Y.Z-rcN`), with that release's changelog in the update dialog, and
+  moves on to the release itself when it ships. Leaving the channel keeps
+  an installed candidate until a release overtakes it - there is no
+  downgrade.
+- A log tail segment shows while any log tail runs (open, minimised or in
+  its own window), the way captures do: click it to open the tail, or
+  pick one when several run.
+- Right-click the status bar to pick which items it shows; warnings
+  (locked vault, issues, updates, sharing, VPN) always show.
 - Version pill on the right - click to jump to Settings → About.
 
 Toast notifications appear in the bottom-right corner for
 non-blocking confirmations (saves, errors). Click a toast to
 dismiss early, otherwise they auto-dismiss after a couple of
 seconds.
-
----
-
-<a id="connections-tree"></a>

@@ -1,14 +1,47 @@
 # Sessions & file transfer
 
+<a id="terminal-sessions"></a>
 ## Terminal sessions
 
 ### Connecting
 
 - Double-click a connection in the tree, click **Connect**, or hit
   Enter while a connection is anchored.
-- Multi-select + **Connect all** opens N tabs in parallel.
+- Multi-select + **Connect all** opens N tabs in parallel. Connections
+  that share a jump host reuse ONE connection to that bastion (a channel
+  per target through it), so a large batch behind a single bastion comes
+  up fast without tripping its connection-rate limit. Connecting to more
+  than five at once asks for confirmation first. If several targets have
+  host keys you have not seen, the host-key prompt offers a single
+  **Trust & remember all** for every unknown host in the batch.
 - Each session lives in the **Terminal** view; the top nav grows a
   Terminal tab once at least one session exists.
+
+### Quick connect
+
+For a host you only need once. Open it from the tab bar's **+** menu
+(**Quick connect...**), or type an address such as `root@203.0.113.10` or
+`admin@host.example.com:2222` into Ctrl+K and pick **Quick connect to ...**.
+
+- **Host** - `[user@]host[:port]`; an IPv6 address takes a port only in
+  brackets (`ops@[2001:db8::1]:2200`).
+- **Inherit from folder** (optional) - the connection behaves as if it sat
+  in that folder: its jump host, credential, network profile and other
+  inherited settings apply. Handy for a one-off box behind a customer's
+  bastion.
+- **Credential** (optional) - a vault credential. Without one, the agent
+  and default keys are tried, then you are asked for a password.
+
+Nothing is written to the profile and nothing syncs. The tab carries a
+**quick** marker; reconnect and splitting work as usual, but quick tabs are
+left out of reopen-last-session, workspaces and Ctrl+Shift+T. Right-click
+the tab for **Save as connection...** to keep it: a saved connection with
+the same host, port, user, folder and credential is created and opened in
+the editor, and the live tab now belongs to it.
+
+The last ten targets you typed are suggested in the Host field, on this
+machine only (address, folder and credential choice - no passwords). The x
+on a suggestion forgets it.
 
 ### Tabs
 
@@ -22,6 +55,12 @@
   **Record session** (or **Stop recording**), **Add to broadcast**
   (or **Remove from broadcast** / **Add remaining panes to
   broadcast**), **Ungroup tabs** (when grouped), **Close tab**.
+- With several tabs selected (Ctrl/Cmd+click, Shift+click), right-click
+  one of them for actions on all of them, among them **Upload file to N
+  tabs…**, **Download files from N tabs…** and **Reconnect N tabs**.
+  Upload and download are the Fleet tools above, but over each tab's
+  open session - no new login, so hosts behind a password prompt or 2FA
+  work too. Reconnect follows the bulk-connect limits in Settings.
 
 ### Session recording
 
@@ -75,9 +114,13 @@ Pane toolbar (top of each pane):
 
 - Pane title (host name) with a left-side color strip if a tag is set.
 - Connection status dot.
-- Copy buttons: Host / User / Password / ssh command (colour-coded).
-- Open **SFTP** browser on the same session as a split-right pane
-  (only on a terminal pane).
+- **Copy** menu: host, username, password (clears the clipboard after
+  30 s) or the ssh command.
+- **Snippets** and **SFTP** (the SFTP browser on the same session as a
+  split-right pane, only on a terminal pane).
+- **Tools** menu, each entry with its icon: Log tail, Packet capture,
+  HTTP / SOAP request, TLS certificate, Port forwards. A green dot on
+  Tools means a capture, tail or forward is running for that pane.
 - **Broadcast toggle** - when active the icon is orange (see below).
 - **Reconnect** - disconnect + open a fresh session.
 - **Split right** / **Split down**.
@@ -137,7 +180,34 @@ Subsequent connects compare; a changed key shows a sterner modal
 with the old and new fingerprints side by side.
 
 Multiple host-key prompts queue (e.g. parallel "Connect all"); the
-modal shows "N more queued" so you know what's coming.
+modal shows "N more queued" so you know what's coming. When several
+queued hosts are unknown, a **Trust & remember all** button accepts
+every queued unknown host at once. A changed key is never part of that -
+it always requires an individual decision.
+
+### Interactive username and password / 2FA prompts
+
+ssh-tool does not force every connection to have a stored username and
+credential up front:
+
+- **No username?** If a connection (its target host) has no username
+  configured, ssh-tool asks for one when you connect instead of failing.
+  Useful when one key logs into several accounts on a server - leave the
+  username blank and pick it each time.
+- **Password or 2FA at the server's request.** If your stored key is
+  rejected, or the server requires a typed password and/or a
+  verification code (keyboard-interactive / PAM 2FA - e.g. a server
+  offering `publickey,password,keyboard-interactive`), a prompt appears
+  and your answers are passed straight through. Your configured auth
+  (key, saved password, opkssh) is always tried first; the prompt only
+  shows when that is not enough or the server insists.
+
+A connection with no credential at all is fully promptable - you are
+asked for the username, then for whatever the server challenges you with.
+These prompts apply to the connection's **target host**; jump hosts in a
+chain still use their configured credentials. Like the host-key modal,
+the prompt flashes the taskbar and raises an OS notification when
+ssh-tool is in the background.
 
 ### Auto-close on clean exit
 
@@ -159,11 +229,7 @@ The top-nav Terminal tab carries a count of **live** sessions
 (connected / connecting / reconnecting). Disconnected tabs that
 remain open don't increment the count.
 
----
-
 <a id="sftp-file-browser"></a>
-
-
 ## SFTP file browser
 
 Open the SFTP browser via the pane toolbar's folder icon - it splits
@@ -172,13 +238,91 @@ auth).
 
 ### Listing
 
-- Sortable columns: Name, Size, Modified time.
+- Sortable columns: Name, Size, Modified time. Owner and Mode are
+  shown too.
+- Owner reads as `user:group`. SFTP itself only carries numeric ids,
+  so the names are resolved from the host's `/etc/passwd` and
+  `/etc/group` (read once per session). Accounts that live only in
+  LDAP/SSSD are not in those files and stay numeric.
 - Click a file / folder to select it; Ctrl/Cmd-click toggles into a
   multi-selection.
 - Double-click a directory enters it.
 - Breadcrumbs at the top - click any segment to jump.
 - ↑ button = go to parent directory.
 - Refresh button (↻) re-lists the current directory.
+
+### Path bar
+
+The breadcrumbs double as an editable field. Click the pencil (or the
+empty strip beside the crumbs), paste a path, press Enter. Escape puts
+the breadcrumbs back.
+
+Absolute paths, paths relative to your login directory, `~` and `~/sub`
+all work.
+
+### Quick view and editing
+
+Press Enter, double-click a file, or use the **View** button to open a
+preview with syntax highlighting (YAML, INI/conf, JSON, shell, Python,
+Dockerfile, and log output). Binary files are detected and refused
+rather than rendered as garbage; files over 256 KB open truncated,
+with a banner saying so.
+
+The preview **docks inside the SFTP pane**, under the listing, rather
+than covering the window. Since the browser opens as a split beside
+the terminal, this is what lets you read a README or a config while
+you type in the shell next to it. Drag the divider between the listing
+and the preview to resize; double-click it to reset to half. Escape
+does not close a docked preview - it only leaves edit mode - so the
+file stays put while you work beside it.
+
+- **Expand** moves the file to a full-window view for when the split
+  is too short. **Dock** in that window puts it back.
+
+- **{ } Format** appears for a JSON document and pretty-prints it. It
+  is a view toggle - it never rewrites the file.
+- **Wrap** toggles line wrapping, **Copy** copies what is on screen.
+- A **CRLF** badge marks a file with Windows line endings. **MIXED**
+  (yellow) means the file has both, and the offending lines are marked
+  in the gutter - that is usually a defect worth fixing.
+- **Edit** switches to an editable buffer. Ctrl+S saves, Escape leaves
+  edit mode, and closing with unsaved changes asks first.
+
+Saving preserves the file's permission bits and its original line
+endings. If the file changed on the server since you opened it, the
+save is refused rather than overwriting someone else's work - reopen
+it and redo the change. Truncated files cannot be edited at all, since
+saving would drop everything past the first 256 KB.
+
+The write is not atomic: an interrupted save leaves a truncated file,
+the same as any editor writing in place over SFTP. For anything
+critical, keep a copy.
+
+### Follow the shell
+
+The **⇄** button makes the browser follow the directory your shell is
+in. It is off by default and set per pane.
+
+This relies on the shell announcing its directory with OSC 7. Many
+distributions ship it only for their own terminal, so it usually needs
+enabling. Add to `~/.bashrc` on the server:
+
+```bash
+PROMPT_COMMAND='printf "\033]7;file://%s%s\033\\" "$HOSTNAME" "$PWD"'
+```
+
+zsh:
+
+```zsh
+precmd() { printf "\033]7;file://%s%s\033\\" "$HOST" "$PWD"; }
+```
+
+Until the shell reports something, the button stays disabled.
+
+The other direction is deliberately manual: **cd here** types
+`cd '<current directory>'` into the terminal and moves focus there,
+but does not press Enter - you confirm it. It clears the input line
+first, so clicking it twice does not concatenate two commands.
 
 ### Toolbar actions
 
@@ -209,11 +353,14 @@ Bottom panel shows active and recent transfers with direction (↑/↓),
 filename, progress bar, and bytes/files-done counters. Cancel button
 on each row.
 
----
+On Windows the taskbar button fills behind the app icon while
+transfers run, the way a browser shows a download - so you can watch a
+big upload finish without keeping the window in front. It shows all
+running transfers combined, turns red for a few seconds if one fails,
+and clears when the last one is done. Downloads an LLM starts (see
+Share with an LLM below) fill the same bar.
 
 <a id="vnc-console"></a>
-
-
 ## VNC console
 
 Open a remote desktop or VM console as a tab, rendered in-app by noVNC.
@@ -258,11 +405,7 @@ URL), and the app relays RFB to Proxmox or the tunnelled/direct VNC
 port. The webview never needs custom headers or TLS-skip. Detaching a
 console tab to its own window and redocking works like any other tab.
 
----
-
-<a id="port-forwards"></a>
-
-
+<a id="broadcast-input"></a>
 ## Broadcast input (multi-session)
 
 Broadcast lets keystrokes typed in one session fan out to several
@@ -287,8 +430,8 @@ same keystroke hits the cluster.
 Three entry points:
 
 1. **Pane toolbar** - broadcast icon (radio waves) toggles the
-   active session in/out of the **default** group. Orange when
-   any group contains this session. The hover tooltip lists
+   active session into the **default** group, or out of every group
+   it is in. Orange when any group contains this session. The hover tooltip lists
    every group the session belongs to.
 2. **Right-click a tab** - "Add to broadcast" / "Remove from
    broadcast" (or "Add remaining panes to broadcast" when a tab
@@ -357,11 +500,7 @@ Groups live in memory on the backend; they do NOT survive an app
 restart. Closing the last window or quitting the app clears
 everything. Persistence is tracked in `docs/TODO.md`.
 
----
-
 <a id="multi-window"></a>
-
-
 ## Multi-window: detach + redock
 
 ### Detach a tab to a new window
@@ -396,11 +535,7 @@ tab arrives in the main window intact.
 Broadcast works across windows (see above). The set is shared via
 backend events.
 
----
-
 <a id="workspaces"></a>
-
-
 ## Workspaces
 
 A workspace is a named bundle of "these tabs in this layout". Useful
@@ -411,19 +546,42 @@ own 5-15 terminals open.
 Manage them under **Settings → Appearance → Workspaces** or via the
 **Workspaces** segment in the status bar (bottom-left).
 
-- **Save current as workspace** - snapshots every open tab's
-  connection + title + group metadata.
-- **Open** - disconnects every currently open tab, then fans out
-  connect to every connection in the workspace and restores the
-  title / group chip.
-- **Save here** - overwrite an existing workspace with the current
-  tab set.
-- **Delete** - remove the workspace; doesn't touch open tabs.
+- **New workspace from N tabs** - select tabs (Ctrl/Shift+click), then
+  right-click one of them: only the selected tabs are saved and framed,
+  the rest stay as they are. A single tab's menu has the same as **New
+  workspace from this tab**.
+- **Save current as workspace** - snapshots every open tab: pane tree
+  (splits, directions, ratios), connection, title and group metadata.
+  Those tabs become the workspace's frame.
+- **Open** - connects every pane in the workspace and rebuilds its tabs
+  next to the ones already open; nothing you are working on is closed.
+  Opening a workspace that is already open just focuses it.
+- **The frame** - a workspace's tabs sit together in the tab bar inside a
+  coloured border, with the workspace name in front. Click the name for
+  **Save changes** (writes exactly the tabs in the frame) and **Close
+  workspace** (disconnects only those tabs). Several workspaces can be
+  open at once, each in its own frame.
+- **Save changes** in the status bar menu targets the workspace of the
+  focused tab. The save icon on a workspace that is not open overwrites
+  it with all open tabs, which then become its frame.
+- **Delete** - remove the workspace; its tabs stay open, unframed.
 
-Splits inside a tab collapse to the focused leaf when you save -
-multi-pane restore is on the roadmap. Sessions live in the shared
-backend pool, so opening a workspace re-uses already-connected SSH
-sessions when their connection ids overlap (no double-connect).
+Frame membership:
+
+- Drag a tab onto a tab inside a frame (or onto the frame's name) to add
+  it; drag it onto a tab outside the frame, or the empty end of the bar,
+  to take it out. Dropped on the left edge of the frame's name, a tab
+  goes in front of the frame, outside it - the way to put a tab first
+  when a workspace starts the bar. Right-click a tab for **Add to workspace "…"** and
+  **Remove from workspace "…"**, which also act on a multi-selection.
+- A dot on the frame's name means its tabs changed since the last save.
+  Nothing is saved on its own - **Save changes** writes the frame.
+- A tab opened later lands outside the frame until you add it.
+- Drag the frame's name (the icon, or the full name) to move the whole
+  workspace: its tabs move as one block, in order. Dropped on another
+  workspace it lands before or after that workspace, never inside it.
+- **Compact labels** in the name's menu shows only the icon, for a
+  narrower bar. It applies to all frames on this machine.
 
 ### Tab groups
 
@@ -437,11 +595,7 @@ Open/Save cycles.
 Clear a group via right-click → *Clear group*, or set the name to
 empty.
 
----
-
-<a id="dynamic-inventory"></a>
-
-
+<a id="snippets"></a>
 ## Snippets (Ctrl+Shift+P)
 
 Reusable command snippets you fire into the active terminal - `sudo
@@ -454,6 +608,14 @@ apt update`, `tail -f /var/log/syslog`, `kubectl get pods -A`, etc.
 - The body is written verbatim plus a trailing newline so single-line
   snippets execute immediately. Multi-line bodies are sent as-is -
   no extra paste guard, snippets are your own content.
+- **Variables.** A body may contain `${var}` or `${var:default}`
+  placeholders. Firing a snippet that has them opens a small inline
+  form in the palette - one field per variable, defaults pre-filled -
+  and **Enter** substitutes the values and sends. Example:
+  `journalctl -u ${svc} --since ${since:-1h}` prompts for `svc` and
+  `since` (the latter defaulting to `-1h`). Values are ad-hoc, typed
+  each time, never stored; snippets with no placeholders fire
+  immediately as before.
 - **Broadcast aware.** If the origin session is part of an active
   broadcast group, the snippet body is fanned out to every member
   (SSH or local PTY) instead of just the foreground tab.
@@ -474,11 +636,26 @@ Manage the library under **Settings → Snippets**:
 Use count + last-used time are tracked so the palette can order by
 recency on an empty query.
 
----
+**Default snippets.** A fresh install seeds a small starter set (below).
+An existing install is never touched - click **Load defaults** in
+Settings → Snippets to add the ones you don't already have (it skips
+duplicates). The set:
 
-<a id="tcpdump"></a>
+| Name | Body |
+|------|------|
+| Listening ports | `ss -tlnp` |
+| Service status | `systemctl status ${svc}` |
+| Service logs | `journalctl -u ${svc} --since ${since:-1h} --no-pager` |
+| Tail a log | `tail -f ${path:-/var/log/syslog}` |
+| Kernel messages | `dmesg -T \| tail -40` |
+| Top by memory | `ps aux --sort=-%mem \| head -12` |
+| Compose up | `docker compose up -d` |
+| Compose pull + up | `docker compose pull && docker compose up -d` |
+| Compose logs | `docker compose logs -f --tail=100 ${service}` |
+| Docker containers | `docker ps -a` |
+| Docker disk usage | `docker system df` |
 
-
+<a id="connect-feedback"></a>
 ## Connect feedback
 
 Two improvements over plain "connecting…" spinners:
@@ -498,7 +675,3 @@ Two improvements over plain "connecting…" spinners:
   "Failed at target host (api.example.com)".
 
 The error banner clears when you select another connection.
-
----
-
-<a id="color-tags"></a>

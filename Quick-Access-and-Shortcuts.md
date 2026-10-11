@@ -1,5 +1,6 @@
 # Quick access & shortcuts
 
+<a id="quick-palette"></a>
 ## Quick palette (Ctrl+K)
 
 **Ctrl+K** (or Cmd+K) opens a fuzzy-search palette across folders,
@@ -10,6 +11,8 @@ description, or bookmark URL.
 - ↑ / ↓ - navigate matches.
 - **Enter** - context-sensitive: connect to a connection, start /
   stop a tunnel, open a bookmark.
+- **Ctrl+Enter** or **Ctrl+click** - mark a connection without
+  connecting. See below.
 - **Esc** - close.
 
 Connections rank slightly above folders at similar scores; tunnels
@@ -18,6 +21,25 @@ host and a tunnel surfaces the host first. The empty query view
 shows connections / dynamic entries / folders only; tunnels and
 bookmarks appear once you start typing so they don't swamp the
 list.
+
+### Opening several hosts at once
+
+Mark connections with **Ctrl+Enter** (or Ctrl+click) and they get a
+coloured stripe; the footer counts them. **Enter** then connects
+every marked host instead of the highlighted row, and `clear` in the
+footer drops the set.
+
+Marks survive retyping the query, so hosts that no single search
+matches can still be collected: find the first, mark it, search
+again, mark the next. Only connections can be marked - tunnels,
+bookmarks and commands are not things you open five of at once.
+
+Hosts are dialled one after another rather than all at once, because
+a connection may need the vault unlocked, a host key accepted or a
+password typed, and those prompts are modal - firing them in
+parallel would stack prompts from different hosts with no way to
+tell them apart. If some hosts fail the rest still open, and the
+failures are reported together in one message.
 
 ### App commands
 
@@ -44,11 +66,7 @@ does the whole chain in one shot: opens the SSH session (and
 registers a new terminal tab so you can see it), starts the SOCKS5
 tunnel, launches the isolated browser at the bookmark URL.
 
----
-
-<a id="snippets"></a>
-
-
+<a id="keyboard-shortcuts"></a>
 ## Keyboard shortcuts
 
 ### Global
@@ -58,6 +76,7 @@ tunnel, launches the isolated browser at the bookmark URL.
 | **Ctrl/Cmd+K** | Open Quick palette |
 | **Ctrl/Cmd+Shift+P** | Open Snippet palette (fires into active terminal) |
 | **Ctrl/Cmd+S** | Save the open editor (connection / folder / credential) |
+| **F2** | Rename the selected connection or folder in the tree, in place |
 | **Esc** | Close Quick palette / modal / context menu |
 | **F12** | Open DevTools (development aid) |
 
@@ -130,36 +149,7 @@ preserved across edits / reloads.
 
 | Combo | Action |
 |-------|--------|
-| **Ctrl/Cmd+Shift+P** | Open / close (also a button in the pane toolbar) |
+| **Ctrl/Cmd+Shift+P** | Open / close |
 | **↑ / ↓** | Navigate matches |
 | **Enter** | Send highlighted snippet to active terminal |
 | **Esc** | Close |
-
-A snippet body can carry `${var}` or `${var:default}` placeholders. When
-you fire one that has them, the palette prompts for each value (defaults
-pre-filled) before sending - for example
-`journalctl -u ${svc} --since ${since:-1h}` asks for the unit and the
-time window. Snippets with no placeholders fire immediately. The values
-are typed each time and never stored.
-
-A fresh install ships a starter set. An existing install isn't touched -
-click **Load defaults** under **Settings → Snippets** to add the ones
-you don't already have (duplicates are skipped). The set:
-
-| Name | Body |
-|------|------|
-| Listening ports | `ss -tlnp` |
-| Service status | `systemctl status ${svc}` |
-| Service logs | `journalctl -u ${svc} --since ${since:-1h} --no-pager` |
-| Tail a log | `tail -f ${path:-/var/log/syslog}` |
-| Kernel messages | `dmesg -T \| tail -40` |
-| Top by memory | `ps aux --sort=-%mem \| head -12` |
-| Compose up | `docker compose up -d` |
-| Compose pull + up | `docker compose pull && docker compose up -d` |
-| Compose logs | `docker compose logs -f --tail=100 ${service}` |
-| Docker containers | `docker ps -a` |
-| Docker disk usage | `docker system df` |
-
----
-
-<a id="android-mobile"></a>

@@ -2,12 +2,13 @@
 
 ![Settings](images/settings.png)
 
+<a id="import-export"></a>
 ## Import / Export
 
 All import/export flows live in **Settings → Import / Export**.
 The **Import** section is one page with a source picker at the top:
-Devolutions RDM, OpenSSH config, MobaXterm, PuTTY / KiTTY, and
-ssh-tool archive. Every import is additive - existing rows are
+Devolutions RDM, OpenSSH config, MobaXterm, PuTTY / KiTTY, SuperPuTTY,
+and ssh-tool archive. Every import is additive - existing rows are
 never modified, re-running is safe.
 
 ### Devolutions RDM JSON import
@@ -62,6 +63,14 @@ Only `Protocol=ssh` sessions import (serial / telnet are skipped);
 KiTTY registry exports parse identically. UTF-16 `.reg` files (the
 `reg.exe` default) are handled. PuTTY never stores passwords, so
 nothing is lost in the move.
+
+### SuperPuTTY import
+
+SuperPuTTY keeps its sessions in a `Sessions.xml` file (usually
+`%APPDATA%\SuperPuTTY\Sessions.xml`). Load it in **Settings → Import →
+SuperPuTTY**. SSH sessions become connections and the SessionId folder
+tree is rebuilt; RDP / telnet / other protocols are counted and skipped.
+SuperPuTTY stores no passwords, so attach credentials afterwards.
 
 ### Export connections / archive
 
@@ -131,11 +140,7 @@ credentials, and `auth_ref` references. Folders are topologically
 sorted so parents land before children. Missing parents fall back
 to root with a warning.
 
----
-
 <a id="settings"></a>
-
-
 ## Settings
 
 Side-nav with grouped panels (last-opened section persists as
@@ -162,6 +167,14 @@ Side-nav with grouped panels (last-opened section persists as
 - **UI font size (px)** - scales the whole app's rem-based sizes
   (tree, panels, modals). 11-18, default 13. Terminal has its own
   font size knob.
+- **Show session uptime in tab bar** - opt-in. Small "5m" / "2h" /
+  "1d3h" indicator next to each connected tab's label showing how
+  long the session has been up. Refreshes every 30 s.
+
+### Appearance → Connection tree
+
+- **Jump host marks** - Off / Bastions only (default) / Bastions and
+  routed connections. See *Jump host marks* in section 3.
 - **Color tag as row background** - opt-in. In addition to the
   3px left strip, tints the whole row with the connection /
   folder's colour tag (~14 % opacity, brighter on hover /
@@ -170,15 +183,24 @@ Side-nav with grouped panels (last-opened section persists as
   the currently focused terminal pane gets a bright cyan inset on
   the right edge so it stands out from other live (but not focused)
   connections.
-- **Show session uptime in tab bar** - opt-in. Small "5m" / "2h" /
-  "1d3h" indicator next to each connected tab's label showing how
-  long the session has been up. Refreshes every 30 s.
 
 ### Appearance → Connection
 
 - **Connect timeout (seconds)** - applies to both TCP dial and SSH
-  handshake on every hop. Default 20s; raise for slow / unreliable
-  links, lower to fail fast. Saved as `connect_timeout_seconds`.
+  handshake on every hop, and to opening a channel through a bastion.
+  Default 20s; raise for slow / unreliable links, lower to fail fast.
+  Saved as `connect_timeout_seconds`.
+- **Auto-reconnect** - number of attempts (default 5) and the longest
+  wait between them (default 16 s); the wait doubles from 1 s.
+- **Connect all** - handshakes at once (default 4, at most 10), pause
+  between starts (default 150 ms, at least 50) and the host count above
+  which it asks first (default 5). The limits exist because every
+  handshake in progress counts against a bastion's sshd `MaxStartups`
+  (default 10); past it new ones are dropped as "handshake failed:
+  EOF".
+- **Shared bastion** - how long the shared connection to a jump host
+  stays open after the last session through it closes (default 10 s,
+  0 closes it at once).
 - **In-app local shell** - which shell the top-bar **Local
   shell** button opens on plain click. Auto + per-platform list
   (Windows: WSL / PowerShell / cmd; macOS: zsh / bash; Linux:
@@ -187,6 +209,12 @@ Side-nav with grouped panels (last-opened section persists as
   a "Default for plain click" selector that mirrors this
   setting. The button label updates to show the current default
   (e.g. `Local: WSL`). Saved as `local_shell_kind`.
+- **Start in directory** - where a local shell opens. Empty means your
+  home directory, which is what every other terminal on the system
+  does. A saved local-shell connection can override it with its own
+  directory, in the connection editor. For **WSL** this takes a Linux
+  path (`/srv/app`); a Windows path works too and is mapped to
+  `/mnt/...` the way WSL always does. Saved as `local_shell_dir`.
 - **File manager integration** - adds **Open in ssh-tool** to the
   right-click menu on directories: Windows Explorer (folder and
   folder background), KDE Dolphin, and the GNOME Nautilus Scripts
@@ -238,7 +266,7 @@ Side-nav with grouped panels (last-opened section persists as
 
 ### Appearance → Snippets
 
-CRUD for the command snippet library (see [Snippets](Sessions-and-Transfer#snippets-ctrlshiftp)).
+CRUD for the command snippet library (see [Snippets](Sessions-and-Transfer#snippets)).
 Two-column layout - list on the left, editor on the right. Tags
 input is comma-separated.
 
@@ -369,15 +397,16 @@ provider), so the sync runs entirely through your own cloud account -
 there is no shared ssh-tool app and no shared rate limit. Each panel
 shows the exact **redirect URI** to register, with a Copy button.
 
-- **Dropbox.** In the Dropbox App Console create an app with **Scoped
-  access** and **App folder** access. Under Permissions enable
-  `files.content.read` and `files.content.write` (then Submit). Under
-  Settings - OAuth 2, keep **Allow public clients (PKCE)** on and add
-  the redirect URI the panel shows. Paste the **App key**. The sync
-  folder inside the app folder is configurable.
-- **OneDrive.** In the Azure Portal (Entra ID) register an app, add a
-  **Mobile and desktop applications** platform with the redirect URI
-  the panel shows, and grant the `Files.ReadWrite.AppFolder` +
+- **Dropbox.** In the [Dropbox App Console](https://www.dropbox.com/developers/apps),
+  create an app with **Scoped access** and **App folder** access.
+  Under Permissions enable `files.content.read` and
+  `files.content.write` (then Submit). Under Settings - OAuth 2, keep
+  **Allow public clients (PKCE)** on and add the redirect URI the
+  panel shows. Paste the **App key**. The sync folder inside the app
+  folder is configurable.
+- **OneDrive.** In the Azure Portal (Entra ID) register an app,
+  add a **Mobile and desktop applications** platform with the redirect
+  URI the panel shows, and grant the `Files.ReadWrite.AppFolder` +
   `offline_access` delegated permissions. Paste the **Application
   (client) ID**. Pick an **account type** - personal (`/consumers`),
   work / school (`/organizations`), or either (`/common`) - to match
@@ -401,7 +430,7 @@ there and Connect; the first Pull brings the profile down.
 
 ### Import / Export → ssh_config
 
-See [Import / Export](Import-Export-and-Settings).
+See [Import / Export](#import-export).
 
 ### Import / Export → Devolutions RDM
 
@@ -418,13 +447,9 @@ See above.
 ### Diagnostics → Logs
 
 In-app live tail of backend log output. Buffer keeps the last 2000
-lines. See [Logs](Import-Export-and-Settings#logs).
-
----
+lines. See [Logs](#logs).
 
 <a id="logs"></a>
-
-
 ## Logs
 
 The backend's `log.Printf` output is teed three ways: a ring buffer
@@ -449,22 +474,20 @@ The Logs panel offers:
 Useful for diagnosing failed SSH connects, slow RDM imports,
 opkssh OIDC flow problems.
 
----
-
-<a id="keyboard-shortcuts"></a>
-
-
 ## Storage locations
 
-- **SQLite database** - connections, folders, credentials metadata,
-  port forwards, known hosts, images, settings, snippets, workspaces.
-  Path is OS-dependent (under your config directory). Schema at
-  migration 10.
-- **File vault** - encrypted credential secrets + per-connection
-  passwords. Path shown in Settings (Vault section, when implemented
-  - for now visible only in the file system).
-- **Auto-unlock sidecar** - optional, in the OS keychain when
-  available.
+Everything lives in the app's data folder: `%APPDATA%\ssh-tool`
+(Windows) or `$XDG_DATA_HOME/ssh-tool`, by default
+`~/.local/share/ssh-tool` (Linux).
+
+- **SQLite database** (`store.db`) - connections, folders,
+  credential metadata, network profiles, port forwards, known hosts,
+  icons, settings, snippets, workspaces. The schema migrates itself on
+  start; Settings -> About shows its version.
+- **File vault** (`vault.enc`) - encrypted credential secrets,
+  per-connection passwords, client certificates.
+- **Auto-unlock sidecar** (`vault.enc.local.key`) - optional, machine-
+  bound (DPAPI on Windows, machine id on Linux); no OS keychain is used.
 - **Rolling log file** - `%APPDATA%\ssh-tool\logs\app.log` (Windows)
   or the equivalent XDG dir on Linux. 5 MiB cap, three historical
   files kept (`.1`, `.2`, `.3`). Path shown in Settings → Logs.

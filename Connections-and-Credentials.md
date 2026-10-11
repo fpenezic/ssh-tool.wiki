@@ -4,13 +4,15 @@
 
 _The connection tree with folders, favorites (Quick Access), and tag filters._
 
+<a id="connections-tree"></a>
 ## Connections tree
 
 ### Structure
 
 - Folders form a tree. Each folder has **inheritable settings**:
   default username, default port, default credential, jump host
-  chain, color tag, auto-reconnect, verbose connect log.
+  chain, color tag, auto-reconnect, verbose connect log, initial
+  command.
 - Connections live under a folder (or at root). They override any
   inherited setting per-connection.
 
@@ -31,7 +33,7 @@ hostname (case-insensitive substring). While the filter is
 active every folder containing a match auto-expands so you don't
 have to chase them. Clear with the **×** at the right or by
 emptying the input. This is separate from the Ctrl+K palette
-(see the [Quick palette](Quick-Access-and-Shortcuts)) - the palette is one-shot fuzzy-and-connect; the
+(see §11) - the palette is one-shot fuzzy-and-connect; the
 filter narrows the tree itself so you can still browse, select,
 right-click, and edit.
 
@@ -40,6 +42,25 @@ right-click, and edit.
 Above the tree, a **tag filter** row exposes every distinct tag
 across your connections. Click a tag to filter the tree to entries
 that wear it.
+
+Below the tags are pills derived from the connections themselves:
+**Role** (`bastion` - other chains jump through it; `behind-bastion` -
+it connects through a jump chain, its own or its folder's), **Auth**,
+**User**, **Via** (first jump hop) and **Port**. Different groups
+narrow each other; values within one group add up. Inventory hosts
+only take part in `role:bastion`, and only while Role is the sole
+active filter - they have no tags or saved auth to match on.
+
+### Jump host marks
+
+A host other connections jump through gets a small mark with how many
+use it; hover for the list. The connection's detail ends with **Jump
+host for**, each entry revealing that folder or connection in the
+tree. A folder that sets its own jump chain, or an inventory folder
+with a bastion route, carries a route mark. Settings → Connection
+tree picks *Off*, *Bastions only* (default) or *Bastions and routed
+connections*; the last also marks connections with a jump chain of
+their own, but not ones that only inherit their folder's.
 
 ### Drag and drop
 
@@ -69,6 +90,138 @@ that wear it.
     per-host timeout 60 s. Save the command as a snippet straight
     from the modal so the next run is one click.
 
+### Fleet tools
+
+Selecting a folder (everything under it, subfolders and loaded cloud
+inventory entries included) or several connections shows a **Fleet**
+row in the right pane. The same entries are in the right-click menu.
+
+- **Gather facts…** - tick the facts to collect or pick a preset
+  (*Sizing*, *Patch day*, *Health check*, *Everything*). *Save as
+  preset…* keeps the ticked facts, the custom column and the timeout
+  under a name; a folder opens on the choice its last run used. All commands are read-only and
+  run 8 hosts at a time. Update counts come from each host's cached
+  package lists (`apt-get -s`, `dnf -C`), so they are as fresh as the
+  host's last `apt update` / `dnf makecache`. The report groups hosts by
+  size (cores / RAM rounded to the size you would order), by OS or by
+  kernel; *Find similar* keeps the hosts built like the chosen one:
+  same cores and RAM, and the same mount points with each size within
+  5% (two "80 GB" disks never report the same byte count). Each mount
+  point seen in the report gets its own column, empty where a host does
+  not have it, plus *Disk total*; with more than six different mount
+  points they fold into one list column. In exports sizes are whole
+  numbers with the unit in the header (disks in GiB, memory in MiB), so
+  a spreadsheet sorts and sums them whatever its decimal separator.
+  For recurring reports to a customer the *Health check* preset adds
+  what such a report usually asks for: use per filesystem (each mount
+  cell reads "40 GiB · 72%", with inode use added when it is 80% or
+  more; yellow from 80%, red from 90%; exports split it into size, use
+  and inode columns per mount), *Last update* (the last package transaction that upgraded
+  something, from `/var/log/apt/history.log*` or `dnf history`, both
+  readable without root; without either, when the package database last
+  changed), *Newer kernel* (a newer kernel image in `/boot`
+  than the one running; unknown in containers and where image names
+  carry no version) and *Boots 30d* (boots recorded in wtmp over the
+  last 30 days, "-" where the host keeps no wtmp) and *Containers*
+  (docker, else podman: name, state, health, exit code, restarts by the
+  engine, image and compose project). Containers are read as the login
+  user like every other fact - no sudo - so the user must be in the
+  `docker` group; rootless podman lists only that user's own containers.
+  Without access the column reads "no access" and the report says so,
+  never "no containers". In the report a container that is unhealthy,
+  restarting, dead or exited with an error is red; one the engine
+  restarted (crash, out of memory) within the last 7 days is yellow - a
+  redeploy recreates the container and does not count; one that exited
+  with code 0 is listed for information. *Report settings…* takes
+  containers stopped on purpose (by name), like expected failed units. Chips on top count
+  hosts with a filesystem over 80%, not on the newest kernel, or not
+  updated in 30 days or more, measured at collection time. Failed units
+  are listed by name. Network shares (CIFS, NFS, sshfs) are marked
+  "(net)" and do not count toward *Disk total* or *Find similar*.
+  *Report* (next to *Table*) turns a run into a health report: a status
+  per host (green, yellow, red), findings that need someone (failed
+  services, filesystems over 80% with their trend and the date they
+  would fill at that pace, pending reboots, security updates, hosts not
+  updated in 30 days, hosts that did not answer), optionally the changes
+  since an earlier run (new or missing hosts, kernel and OS changes, reboots,
+  services that failed or recovered, new or closed ports, disk use that
+  moved 5 points or more) and disk trends with a small chart, then the
+  full table as an appendix. A host is red when it did not answer, has a
+  failed unit or a filesystem at the critical level; yellow for a
+  filesystem at the warning level, a reboot waiting longer than its grace
+  period (14 days by default, counted from when the newest kernel was
+  installed, else from the last upgrade), no update for the
+  set number of days, or security updates while its last update is older
+  than the grace period (7 days by default - updates released since the
+  last patch day are listed, not flagged). *Report settings…* sets those
+  thresholds and the *expected failed units* (a unit that fails by
+  design, such as irqbalance on a small VM): they are listed apart and
+  do not colour a host; *expected* next to a unit in the report adds it.
+  Units ignored in Server status (for the host or a folder above it)
+  count as expected too.
+  Settings are kept per folder, except *Prepared by*, which signs every
+  report (top and bottom, with the time the file was generated), and the
+  *Logo* shown top right (PNG, JPEG, WebP or SVG; embedded in the saved
+  file).
+  *Save report…* writes it as one HTML file;
+  open it in a browser to print or save as PDF. Runs on a folder are
+  kept (the last 24) for those comparisons and trends; runs on a hand-
+  picked set of hosts are not. *Changes since* appears only when you pick
+  a run to compare with (*Compare with* above the report, not part of
+  the saved file); *delete this run* there drops a test run from the
+  history.
+  *Copy table* puts the visible rows on the clipboard as an HTML table
+  (Teams and Outlook paste a table, Excel splits it into cells) with
+  tab-separated text as the plain fallback. *Export CSV* (UTF-8 with a
+  BOM, so Excel reads accents right) and *Copy as Markdown* take the
+  same rows. An optional
+  custom column runs one command of your own and shows its first line;
+  it has to pass the same read-only check as MCP commands. For a folder
+  the last run is kept and shown as cards above the folder settings.
+- **Check TLS certificates…** - reaches each host on the given ports
+  the way a connect does (through its jump chain or network profile)
+  and reads the certificate: expiry, subject, issuer, and whether it is trusted.
+  Hosts you connect to by IP address are skipped. Under 14 days left, a
+  **cert Nd** badge shows next to the host in the tree. One host at a
+  time: *Tools → TLS certificate* in the pane header.
+- **Compare file…** (two or more hosts) - reads one path on every host
+  as the login user, counts how many different versions exist, and
+  diffs any two side by side. Read-only; up to 1 MiB per file.
+- **Copy SSH key…** - pick a credential that holds an SSH key, *Check
+  hosts* to see where it is already present, then add it where it is
+  missing. The line gets a comment (prefilled with the key's own comment
+  or the credential's name) so whoever reads the file later knows whose
+  key it is. Presence is judged by the key itself, so a host that has it
+  under another comment counts as already present. It only appends to
+  `~/.ssh/authorized_keys` and never removes or rewrites a line. Connections that log in as root are
+  skipped unless you tick the option.
+- **Download files…** - a remote file, a folder (with everything in it)
+  or a pattern such as `/var/log/nginx/*.log` from every host, into one
+  local folder with a subfolder per host named after the connection -
+  collecting logs is the typical use. Patterns are matched over SFTP,
+  not by a shell: `*`, `?` and `[..]` work, `**` and `{a,b}` do not.
+  *Skip compressed files* leaves out rotated `.gz` / `.xz` / `.zst`
+  archives. Download first lists what each host has (nothing is fetched
+  yet) and starts right away when the total is under 500 MB; above that
+  it shows the sizes per host and asks once more. *Check sizes* shows
+  them without downloading, *Skip size check* starts at once. A file
+  that fails (rotated away, unreadable) does not stop the rest of that
+  host. Files already in the local folder are replaced.
+- **Upload file…** - one local file or folder to every host, into a
+  remote directory (`~/` by default; created when missing). When a file
+  is already there: *Skip it* (default), *Replace if changed* (size
+  differs or yours is newer; uploaded files keep your file's time, so a
+  second run skips what the first sent) or *Always replace*. Optional
+  permissions (`0755`).
+
+Upload and download run as each host's login user, 8 hosts at a time,
+with progress per host, *Cancel* and *Retry N failed*. There is no sudo
+step: a path the login user cannot read or write fails for that host,
+and anything after the copy is done by hand. The minimise button (or a
+click outside) puts a running transfer in the status bar - progress
+while it runs, *done* or *N failed* once it ends; click it to bring the
+dialog back. The x button stops the transfer (after asking) and closes.
+
 ### Right-click on a connection
 
 - **Connect** (or *Connect all (N)* in multi-select)
@@ -82,7 +235,7 @@ that wear it.
 - **Mark / Remove favourite**
 - **Clone connection** (single only)
 - **Export…** - opens an export modal carrying just this set of
-  connections in TOML or JSON. See [Import / Export](Import-Export-and-Settings).
+  connections in TOML or JSON. See [Import / Export](Import-Export-and-Settings#import-export).
 - **Move to folder…**
 - **Delete connection** (with confirm dialog listing each victim)
 
@@ -90,6 +243,7 @@ that wear it.
 
 - **New subfolder…**
 - **New connection here…**
+- **New local shell here…** - a local-shell connection (see below)
 - **Rename…**
 - **Move to folder…**
 - **Export folder…** - bundles the whole subtree (every nested
@@ -107,21 +261,35 @@ that wear it.
 
 ### Liveness probe
 
-Optionally, connection rows inside folders you have **expanded** show
-a reachability dot (a hollow ○): green when a TCP connect to the SSH
-port succeeds, red when it's refused or times out, blank when the host
-isn't probed. Enable it under **Settings → Network → Liveness probe**
-(off by default; the re-probe interval, default 60s, is configurable
-there).
+Optional reachability dots on connection rows, so opening a folder
+shows you at a glance which hosts are up.
 
-Only connections in currently-expanded folders are probed, so it stays
-cheap even on a large tree. The probe routes through a connection's
-WireGuard profile or an already-open bastion when there is one and
-never brings a tunnel or bastion up just to probe - a host behind a
-sleeping VPN or an unopened bastion shows no dot rather than a false
-red. Any folder can opt out (**Liveness probe → Off** in its settings,
-inherited by children). A separate toggle extends probing to
-dynamic-inventory hosts (only entries the provider reports as running).
+- Enable it under **Settings → Network → Liveness probe** (off by
+  default). The re-probe interval (default 60s, minimum 10s) is
+  configurable there.
+- With it on, a hollow ○ appears on connection rows inside folders you
+  have **expanded**: **green** = a TCP connect to the SSH port
+  succeeded, **red** = it was refused or timed out. Rows that aren't
+  probed show nothing. (A filled green ● still means an open session,
+  which takes precedence over the probe dot.)
+- Only connections in currently-expanded folders are probed, and they
+  are re-checked every ~30 seconds while the folder stays open. Collapse
+  the folder and probing stops. This keeps it cheap even on a tree of
+  hundreds of connections.
+- The probe uses the same path a real connect would: it routes through a
+  connection's WireGuard profile or an already-open bastion when there is
+  one. It never brings a tunnel or bastion **up** just to probe - a host
+  behind a sleeping VPN, or behind a bastion you have no live session to,
+  simply shows no dot (unknown) rather than a false red.
+- A folder can opt out entirely: set **Liveness probe → Off** in the
+  folder's settings (tri-state, inherited by children) for hosts you
+  never want probed (for example anything that alarms on port scans).
+- **Dynamic inventory hosts** are covered by a separate toggle in the
+  same Settings section ("Also probe dynamic inventory hosts"). With it
+  on, dynamic entries (Proxmox, Hetzner, Ansible, …) get the same dot,
+  but only for entries the provider reports as **running** - a stopped
+  VM keeps its provider status and isn't probed. Each entry probes with
+  its folder's SSH port, network profile and jump host.
 
 ### Connection editor
 
@@ -129,13 +297,24 @@ Two-column grid (auto-fit on narrow widths). Fields:
 
 - **Name**, **Hostname**, **Username**, **Port**
 - **Credential** - pick from your credential list, or leave blank
-  to inherit from a folder
+  to inherit from a folder. **None** (first in the list) stops the
+  folder's credential from being inherited: the connection's own
+  password below is used, or the username and password are asked when
+  you connect.
 - **Password** - per-connection override stored in the vault under
   `conn_pass:<connID>`. Set / Clear buttons; an inline hint shows
-  when a password is stored. This is independent of the credential
-  selection above.
-- **Jump host chain** - recursive editor. Each hop has hostname,
-  user, port, credential, and optionally another `via` hop.
+  when a password is stored. When the credential (own or inherited) is
+  also a password, this one is tried first and the credential's only if
+  it fails - the editor marks it as **Password overridden**.
+- **Jump host chain** - one row per hop, in connect order. A hop is
+  either **Manual** (hostname, port, user, credential) or a **Saved
+  connection**: any saved connection or any host of an inventory
+  folder. A saved-connection hop reads the bastion's address, user,
+  credential and its own jump chain at connect time, so changing the
+  bastion once changes every chain through it; an inventory host
+  follows its address from the last refresh. A bastion inside the
+  folder it is the jump host for connects directly. If the bastion is
+  deleted, or drops out of its inventory, the connect says so.
 - **Color tag** - picker; resolves through folder ancestors if
   unset on the connection.
 - **Auto-reconnect** - On / Off / Inherit. When on, sessions that
@@ -146,6 +325,21 @@ Two-column grid (auto-fit on narrow widths). Fields:
 - **Keepalive interval (s)** - seconds between SSH keepalive global
   requests. Empty = inherit, 0 = off. Useful for connections behind
   NAT that drop idle TCP sessions after 1-5 minutes.
+- **Initial command** - a command run in the shell right after connect,
+  e.g. `cd /var/www`, `tmux new -A -s main`, or
+  `source venv/bin/activate`. Set it on a folder to give every
+  connection under it the same landing spot; a connection can override
+  or (with an empty value) opt out. It runs on the target host only (not
+  jump hosts) and shows in your scrollback like anything you'd type.
+  Multi-line values are sent one line at a time.
+- **Delay between lines (ms)** - a pause between the lines of a
+  multi-line initial command. Empty = inherit, 0 = no pause (what
+  every connection did before this existed). Raise it when a line
+  hands the terminal to a different shell - `sudo su - deploy` is the
+  usual case: without a wait, the lines after it are read by the shell
+  on its way out instead of the one that just started. A few hundred
+  milliseconds is normally enough. With a delay set, the terminal is
+  usable immediately and the remaining lines land as they are sent.
 - **Tags** - chip editor with type-and-enter.
 - **Notes** - markdown textarea with an **Edit / Preview** toggle.
   Supports headings (`#` through `######`), `**bold**`, `*italic*`,
@@ -160,6 +354,44 @@ Two-column grid (auto-fit on narrow widths). Fields:
 The header carries: favourite toggle (★), Connect button, **Use
 different credential…** toggle, Resolved settings (collapsed; shows
 the merged settings JSON for debugging).
+
+### Local-shell connections
+
+A connection is normally an SSH host, but it can also be a saved
+**local shell**: a terminal that opens on *this* machine and runs a
+command, instead of dialling SSH. This turns any "a shell that runs
+one thing" target into a first-class tree entry you can name, tag,
+icon, favourite, and open with a double-click:
+
+- **telnet** to a console server or old switch - command `telnet 10.0.0.5`
+- **serial console** - `screen /dev/ttyUSB0`, `wsl -e picocom -b 115200 /dev/ttyUSB0`
+- **Claude Code** on a keystroke - command `claude` (or
+  `cd ~/project && claude -c`)
+- a REPL, `docker exec -it db psql`, `kubectl exec`, mosh, anything
+
+Create one from **New local shell…** in the tree toolbar (the `+`
+terminal button), the right-click menu, or **New local shell here…**
+under a folder. A local connection's editor is trimmed to what
+applies:
+
+- **Shell** - which shell to launch: *Auto* (a sensible per-OS
+  default - WSL then PowerShell on Windows, `$SHELL` then bash/zsh
+  elsewhere) or a specific one (bash / zsh / sh / PowerShell / cmd /
+  WSL).
+- **Command** - what the shell runs on open (the point of the
+  connection). Blank just gives you an interactive shell. It is
+  written to the shell and runs with a trailing newline, landing in
+  your scrollback like anything you'd type.
+
+Host, port, credential, jump host, VNC, port-forwards, keepalive and
+the SSH quick-actions are hidden - none apply to a local shell.
+Exiting the shell (`exit` / Ctrl-D, or the command finishing) closes
+the tab, same as an SSH session.
+
+Local connections sync like any other tree entry (they ride the
+whole-profile snapshot). A machine where a given shell or command
+doesn't exist simply fails to launch it - nothing special is done to
+scope them per-device.
 
 ### One-shot credential / username / password override
 
@@ -184,7 +416,7 @@ Useful for: hitting a new host before you've made a saved
 credential for it, testing a credential rotation, connecting as
 root just this once to fix something, etc.
 
-A matching block exists on dynamic-inventory entries (see [Dynamic inventory](Dynamic-Inventory)).
+A matching block exists on dynamic-inventory entries (see § 10b).
 
 Below the editor:
 
@@ -207,15 +439,20 @@ Settings.
 
 Cold load shows pulsing skeleton rows instead of a blank panel.
 
----
-
 <a id="credentials"></a>
-
-
 ## Credentials
 
 The Credentials view mirrors the Connections layout: folder tree on
 the left, credential editor on the right.
+
+Rows are one line, like connection rows: the kind (or the external
+backend) sits on the right, the hint shows in the row's tooltip.
+
+**Search.** The box above the tree filters by name, default username,
+hint, tags, kind, backend and folder name. Every word you type must
+match somewhere, so `root prod` finds root credentials under a prod
+folder. Folders with hits open while you search. Enter selects the first
+hit, Escape clears the box.
 
 ### Credential kinds
 
@@ -231,9 +468,23 @@ Each credential has a **kind** that determines auth behaviour:
   YAML editable in the credential detail panel. Browser-based OIDC
   flow runs on first use; cert + key live in the vault. No
   `~/.ssh/` or `~/.opk/` files touched.
-- **vault** - placeholder for external secret managers (HashiCorp
-  Vault, Bitwarden/Vaultwarden). Schema in place; integrations not
-  yet implemented.
+- **vault** - placeholder for other external secret managers
+  (e.g. HashiCorp Vault). Schema in place; integration not yet
+  implemented.
+- **From KeePass** - the secret is read out of a registered KeePass
+  `.kdbx` at connect time by entry reference; nothing is copied into
+  ssh-tool's own store. Picked as "From KeePass database" in the
+  credential editor. See the KeePass section below.
+- **From Bitwarden** - the secret is read out of a registered
+  Vaultwarden / Bitwarden server at connect time by item reference
+  (organizations and collections included); nothing is copied into
+  ssh-tool's own store. Picked as "From Bitwarden server" in the
+  credential editor. See the Bitwarden section below.
+- **client certificate** - a TLS client certificate and its private
+  key, for VPN gateways that log in with a certificate (OpenConnect
+  profiles). Imported from a `.pfx` / `.p12`, a PEM with certificate and
+  key, or a certificate + key pair; stored in the vault, so it syncs and
+  backs up with everything else. Not offered as SSH auth.
 
 ### Storage modes
 
@@ -259,6 +510,12 @@ Each credential has a **kind** that determines auth behaviour:
   that (credentials go through the full vault-cleanup path, they no
   longer drop flat to the root). The Delete key works on the
   current selection, multi-selections included.
+- **F2 renames in place.** The name turns into a field in the row
+  itself: Enter saves, Escape abandons, and the text starts selected so
+  typing replaces it. Press F2 on the next row to keep going. It acts on
+  a single selection only - a rename is one name, so with several rows
+  selected the key does nothing rather than guessing which one you
+  meant.
 
 ### Credential detail panel
 
@@ -275,6 +532,13 @@ When a credential is selected:
 - **Rotate** - generates a new key (with optional passphrase) or
   imports a pasted private key in PEM/OpenSSH format. For password
   credentials, rotate writes a new password into the vault.
+- **PuTTY .ppk keys** - the key importer accepts a PuTTY `.ppk` (v2 or
+  v3) as well as OpenSSH/PEM: paste it into the private-key box, or use
+  **Browse .ppk** on the file-reference kind. It is converted to OpenSSH
+  and stored in the vault (an encrypted `.ppk` asks for its passphrase);
+  no manual `puttygen` step. A picked `.ppk` is absorbed into the vault
+  rather than left as a file link, since the key is only usable once
+  converted.
 - **Used by** - lists the folders / connections referencing this
   credential. Each entry is a shortcut: click it to switch to the
   Connections view, expand the ancestor folders, select the row and
@@ -318,16 +582,211 @@ header). Modal walks through:
 - **Agent** - optional socket path + fingerprint hint.
 - **opkssh** - provider config YAML + max cert age / refresh
   threshold parameters.
+- **Client certificate (VPN)** - pick the certificate file (`.pfx`,
+  `.p12`, `.pem`, `.crt`), a separate key file if the key is not inside
+  it, and the file's password if it has one. Both AES-encrypted `.pfx`
+  files (current OpenSSL and Windows exports) and older ones import.
+  The password only opens the file and is not kept; the vault holds the
+  certificate chain and the key. The certificate's own expiry date
+  becomes the credential's expiry, so the list badge and the status bar
+  warn before it lapses. The detail panel shows subject, issuer,
+  SHA-256 fingerprint and chain, and **Replace certificate** imports a
+  renewed one - every profile using the credential picks it up.
+
+**Expiry.** Passwords, keys and API tokens take an optional expiry: pick
+a date, type **in N days**, or click 30d / 90d / 365d; the field shows
+how many days a picked date is away. Expired and soon-to-expire
+credentials (14 days) get a badge in the list and a status bar warning.
+
+### One-time codes (TOTP)
+
+A Bitwarden / Vaultwarden item or a KeePass entry that carries a TOTP
+(an `otpauth://` URI, a bare base32 secret, KeePassXC's `otp` field or
+KeePass 2's TimeOtp fields) can answer verification-code questions:
+
+- **Copy code** - the credential detail panel of such an item shows the
+  current code and the seconds left.
+- **SSH** - set **One-time code from** on a folder or connection (it
+  inherits like the credential, and has its own **From Bitwarden** /
+  **From KeePass** pickers). When the server asks for a password and a
+  verification code (keyboard-interactive), the stored password answers
+  the password question and the item's TOTP answers the code question;
+  only what is left is asked. The credential and the code can come from
+  different places - a key from the vault plus a code from Vaultwarden
+  is one connection. Each answer is sent once per connect: if the server
+  rejects it, you are asked next time instead of the app retrying into
+  a lockout.
+- **VPN** - an OpenConnect profile's second password can be the TOTP of
+  an item (see Network profiles).
+
+Picking an item for the code always uses its TOTP, whichever field you
+click in the picker; an item with a password and a TOTP can be both the
+credential and the code source. If the item has no TOTP or the server
+cannot be reached, you are simply asked for the code.
+
+Keeping the password and the TOTP in the same item puts both factors in
+one place - convenient, but a leak of that vault gives both. ssh-tool
+itself does not store TOTP secrets for that reason; hardware and app
+tokens (MobilePASS and the like) are answered in the login prompt.
 
 ### Icon
 
 Credentials accept the same custom-icon upload as connections.
 
----
+### KeePass databases
 
-<a id="terminal-sessions"></a>
+ssh-tool can read secrets straight out of a KeePass `.kdbx` file
+instead of storing them itself. KeePass stays the source of truth -
+the file is opened **read-only** and never written to.
 
+**Register a database** in Settings → KeePass:
 
+- **Source** - a local file (a **Browse** button opens a native file
+  dialog so you don't type the path), or a remote file over **WebDAV**
+  or **SFTP**.
+- **Master password** and an optional **key file** - these are sealed
+  in ssh-tool's own vault, so unlocking ssh-tool once opens KeePass
+  too. There is no second prompt per connection.
+- For remote sources, the transport credentials (WebDAV password, or
+  SFTP password / host / user) are sealed in the vault as well.
+
+**Reference an entry** two ways:
+
+- Fastest: on a connection (or folder) in the detail panel, next to the
+  **Credential** picker, click **From KeePass** (the button shows only
+  once you have a database registered, and appears the moment you add
+  one - no restart). A picker opens the database as a collapsible group
+  tree with a search box (title / username / group), plus a **Refresh**
+  button to pull an entry you just added in KeePass. Choose an entry and
+  field, and ssh-tool creates a credential for it (named after the
+  entry, filed under a "KeePass" credential folder) and assigns it right
+  there. Picking the same entry again reuses the same credential.
+  KeePass-backed credentials show a **database icon** and a "keepass"
+  label so you can tell them apart from vault-stored passwords.
+- Or from the credential editor: choose **From
+  KeePass database**, pick the database, browse to the entry, and pick
+  the field:
+
+- the entry **password**, or
+- a **custom field** holding a PEM private key, or
+- an **attachment** (a private key file stored inside the entry).
+
+The field type decides how it's used - an attachment or a key-looking
+custom field authenticates as a private key; anything else as a
+password. Entries are referenced by their **UUID**, so renaming or
+moving them in KeePass does not break the link (only deleting the
+entry does).
+
+**Freshness for remote databases:**
+
+- The file is fetched when you unlock the vault, and again on connect
+  whenever the cached copy is more than a few minutes old - using a
+  conditional request so an unchanged file isn't re-downloaded.
+- If the remote is unreachable, the last cached copy is used and you
+  are told it is **stale** rather than silently authenticating with
+  old data.
+- **Refresh** (in Settings → KeePass, and in the entry picker itself)
+  forces a pull - use it right after adding an entry in KeePass Desktop.
+- The cached file is stored encrypted (it is the original KeePass
+  blob, worthless without the vault-held master).
+
+Decrypted databases live in memory only and are **wiped the moment the
+vault locks**, exactly like the vault's own secrets.
+
+### Vaultwarden / Bitwarden servers
+
+ssh-tool can also read secrets straight out of a self-hosted
+**Vaultwarden** (or Bitwarden) server, **organizations and collections
+included**. Like KeePass, the server stays the source of truth - it is
+read **only** and never written to; the secret is decrypted at connect
+time and never copied into ssh-tool's own store.
+
+**Register a server** in Settings → Bitwarden:
+
+- **Server URL** - e.g. `https://vault.example.com`.
+- **API key** - sign-in uses an API key, not your password. On the
+  server, open **Settings → Security → Keys** and view the API key
+  (a client id + client secret). In ssh-tool, pick an existing API-key
+  credential or click **Create** to add one inline.
+- **Master password** - sealed in ssh-tool's own vault and used only to
+  decrypt the fetched vault. It is **write-only**: entered once, never
+  shown again, and never sent to the server.
+- **Network profile** (optional) - if the server is only reachable over
+  a VPN, choose a **WireGuard** profile to dial the sync through.
+
+**Reference an item** the same two ways as KeePass:
+
+- Fastest: on a connection or folder, click **From Bitwarden** next to
+  the Credential picker (shown once a server is registered, live - no
+  restart). The picker opens the vault as an **Organization → Collection
+  → Item** tree with a search box and a **Sync** button. Choose an item
+  and field, and ssh-tool creates and assigns a credential for it, filed
+  under a "Bitwarden" credential folder. Bitwarden-backed credentials
+  show a **shield icon** and a "bitwarden" label.
+- Or from the credential editor: **From Bitwarden server**, pick the
+  server, item, and field.
+
+Resolvable fields: the item **password** or **username**, a **custom
+field**, or a native **SSH-key** item's private key (which authenticates
+as a key). Items are referenced by id, so renaming them on the server
+does not break the link.
+
+**Freshness and offline** mirror KeePass: the vault syncs on unlock and
+re-checks when a cached copy is older than a few minutes; a **Sync**
+button forces a pull. If the server is unreachable, a cached copy is
+used and marked **stale** rather than breaking a connect. The cache is
+sealed with your vault, and decrypted vaults are wiped from memory the
+moment the vault locks.
+
+Sign-in is API-key only (no email/password or interactive 2FA login),
+and the server needs a certificate your OS trusts.
+
+### Infisical servers
+
+ssh-tool can also read secrets straight out of an **Infisical** server.
+It is the simplest of the three external backends: Infisical decrypts
+**server-side**, so there is **no master password** and **no vault sync**
+- the value comes back over TLS and is read fresh on every connect,
+never copied into ssh-tool's own store.
+
+**Register a server** in Settings → Infisical:
+
+- **Server URL** - e.g. `https://infisical.example.com`.
+- **API key** - sign-in uses a **machine identity** (Universal Auth). On
+  the server, create a machine identity and a Universal Auth key (a
+  client id + client secret), and add the identity as a **member of the
+  project** whose secrets you want to read. In ssh-tool, pick an existing
+  API-key credential or click **Create** to add one inline.
+- **Network profile** (optional) - if the server is only reachable over a
+  VPN, choose a **WireGuard** profile to dial through.
+- **Test login** verifies the API key works.
+
+**Reference a secret** the same two ways as the other backends:
+
+- Fastest: on a connection or folder, click **From Infisical** next to
+  the Credential picker (shown once a server is registered, live - no
+  restart). The picker opens a **Project → Environment → secret** tree
+  (nested folder paths shown as a prefix on the key) with a search box.
+  Choose a secret, and ssh-tool creates and assigns a credential for it,
+  filed under an "Infisical" credential folder. Infisical-backed
+  credentials show a **lock icon** and an "infisical" label.
+- Or from the credential editor: **From Infisical server**, pick the
+  server and secret.
+
+A secret whose value is a PEM private key is offered as an **SSH key**
+(authenticates as a key); anything else is used as a password. Secrets
+are referenced by project + environment + path + key.
+
+**Freshness and offline**: every connect reads the secret fresh (a single
+request). If the server is briefly unreachable, the **last value seen**
+for that secret - sealed with your vault on disk - is used and marked
+**stale** rather than breaking a connect. The access token lives only in
+memory and is dropped the moment the vault locks.
+
+Sign-in is Universal-Auth (API key) only, and the server needs a
+certificate your OS trusts.
+
+<a id="color-tags"></a>
 ## Color tags and visual cues
 
 `color_tag` is a free-form colour string set on a folder or a
@@ -348,15 +807,12 @@ Visible in three places:
 Use this to make prod / staging / dev / per-customer at-a-glance
 obvious without reading hostnames.
 
----
-
 <a id="custom-icons"></a>
-
-
 ## Custom icons
 
-Both connections and folders accept a custom icon - PNG, SVG, JPG,
-WebP, or GIF, up to 256 KB. Set via the **Icon** field in the editor:
+Connections, folders, credentials and credential folders accept a
+custom icon - PNG, SVG, JPG, WebP, or GIF, up to 256 KB - or a built-in
+icon with a colour. Set via the **Icon** field in the editor:
 
 - **Upload** - file picker, uploads + assigns in one step.
 - **Clear** - reverts to the default icon (Lucide monitor / folder).
@@ -367,7 +823,3 @@ same icon used 600 times across an RDM import stores one row.
 Default UI icons across the app use **Lucide** (server, folder, key,
 key-round, lock, etc.) - emoji placeholders have been replaced. See
 `iconMap.ts` in the frontend for the central mapping.
-
----
-
-<a id="import-export"></a>

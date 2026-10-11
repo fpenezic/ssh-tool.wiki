@@ -4,6 +4,7 @@
 
 _WireGuard, NetBird and Tailscale profiles. NetBird and Tailscale install as one-click plugins._
 
+<a id="port-forwards"></a>
 ## Port forwards
 
 Below the connection editor: **Port forwards** section. Three kinds:
@@ -20,26 +21,121 @@ Below the connection editor: **Port forwards** section. Three kinds:
 - Forwards are defined per-connection but only run while a session
   for that connection is connected.
 - Each forward has a Start / Stop toggle on the row.
+- A local port that is already taken says by what: another tunnel (by
+  name and connection), another program, or a Windows reserved port
+  range. **Start on a free port** runs it once on a free port and keeps
+  the saved one. The editor warns while you type a port that is in use
+  or set on another saved tunnel. Tunnels that start on their own
+  (auto-start, after a reconnect) report a failed start as a
+  notification, and an auto-port tunnel says when it could not get its
+  previous port back.
 - The Forwards header shows running counts; rows show live byte
   counters (in / out).
 
-### SOCKS5 + isolated browser
+### Opening things in a browser
 
-Each dynamic forward has an **Open URL…** button that launches an
-isolated browser instance routed through the SOCKS5 port. Bookmarks
-are per-forward - common URLs you've launched via this forward
-appear as quick-launch buttons.
+Dynamic and local forwards both have an **Open URL…** button and
+per-forward **bookmarks** - the URLs you reach through that tunnel,
+as quick-launch buttons. They appear in the forwards list, in the
+tunnel popover on a pane header, and in the quick palette.
 
-The launched browser uses a temporary profile so cookies and history
-don't pollute your normal browsing. Configure the browser binary in
-**Settings → Browser launcher** (Chrome, Chromium, Firefox, Edge are
-all supported - pick the binary path).
+**Bookmarks in the connection tree.** The bookmark button on a
+bookmark's chip (or **In tree** when adding one) shows it as a row under
+its connection, with a mauve bookmark icon and the URL's host on the
+right. It behaves like a connection row: click selects, double-click or
+Enter opens it - connecting and starting the tunnel first if they are
+not up - and right-click offers **Open** and **Hide from tree**. The
+connection row gets a small badge with the count; click it to fold the
+bookmarks away (remembered, like open folders).
+
+For a local forward the prompt starts filled in with the forward's own
+address, so opening it is one click rather than retyping
+`http://127.0.0.1:8080` every time.
+
+**Tunnels that choose their own port.** A forward set to port 0 gets its
+port from the OS at start, and a different one on the next run - there
+is no number to write down. Bookmarks on such a forward use a
+placeholder instead:
+
+    http://127.0.0.1:{port}/grafana
+
+`{port}` is replaced with the real port each time the bookmark is
+opened, so it keeps working across restarts. `{host}` works the same way
+for the listen address. Both are filled in for you when you add a
+bookmark on an auto-port forward, and both are optional: a URL with a
+literal port is left exactly as you typed it.
+
+The placeholder is worth using on a fixed-port forward too - it means
+changing the port later does not silently break every bookmark that
+referred to it.
+
+A dynamic forward routes the browser through its SOCKS5 port; a local
+forward is reached directly, because it already listens on your
+machine.
+
+**Prefer one SOCKS proxy over many local forwards.** A single dynamic
+forward reaches every host the server can reach, by its real name, with
+no port mapping to invent and no collisions to avoid when two services
+both want 8080. Local forwards are the better fit when something can
+only speak to a fixed local port, or when you want exactly one service
+exposed and nothing else.
+
+#### Which browser a bookmark opens in
+
+Each local and dynamic forward chooses this for itself, in the forward's
+edit form:
+
+- **Your browser** - the normal one, with your logins and extensions.
+  The default for local forwards, and the same thing that happens when
+  you paste `localhost:<port>` into a browser by hand.
+- **Isolated profile** - a fresh throwaway profile every time. The
+  default for SOCKS proxies, where separation is the point.
+- **Dedicated profile** - separate from your everyday browser, but it
+  remembers logins between launches.
+
+The dedicated profile is worth choosing when two tunnels reach the same
+software on different servers: a shared cookie jar means signing into
+one signs you out of the other.
+
+Configure which browser binary is launched in **Settings → Browser
+launcher** (Chrome, Chromium, Firefox and Edge are all supported - pick
+the binary path). **Use a persistent browser profile** in the same
+section sets the default for SOCKS forwards that have not chosen for
+themselves. Works with both Chromium- and Firefox-family browsers (on
+WSL a persistent Firefox profile falls back to isolated).
+
+### Grouping bookmarks: one forward per customer
+
+Each launched browser process gets exactly one proxy - that is a
+browser limitation, not an ssh-tool one. `--proxy-server` is a
+process-wide switch, and a second launch against the same profile
+directory is handed to the already-running process, which keeps the
+proxy it started with. So a profile shared across two SOCKS forwards
+would send everything through whichever one came up first.
+
+That is why every forward gets its own isolated profile, and why two
+forwards mean two browser windows rather than two tabs.
+
+The practical way to get tabs back: **define one SOCKS forward per
+customer (or per environment), on a jump host that can reach all of
+that customer's services, and hang every bookmark for that customer
+off it.** One forward means one browser window, so those bookmarks
+open as tabs and share a session. Isolation stays where it matters -
+between customers, not between services belonging to the same one.
+
+This also avoids address collisions. Two customers both using
+`10.0.0.0/8` internally are only unambiguous if each is reached
+through its own forward.
+
+If a jump host genuinely cannot see part of a customer's estate, give
+that segment its own forward. The extra window is correct there, not
+a workaround.
 
 ### Tunnels from the terminal view
 
 You don't have to scroll back to the Connections view to toggle a
-tunnel or open a bookmark - every pane header gets a **cable**
-button in the SSH-only toolbar group:
+tunnel or open a bookmark - every pane header has **Tools → Port
+forwards** (the Tools menu in the SSH-only toolbar group):
 
 - Opens a compact popover listing every forward configured on
   that pane's connection.
@@ -56,19 +152,268 @@ There's also a global indicator in the **status bar** (bottom): a
 green cable + count of all listening forwards across the app, no
 matter which window or pane they belong to. Hidden at zero.
 
+### Give internet to an offline server
+
+If the server you're on has no outbound internet, the tunnels
+popover (cable button) has a **Give internet** section at the top.
+Click it and ssh-tool:
+
+- Raises a reverse tunnel on the server that listens on
+  `127.0.0.1:3182` (loopback only, so nothing on the server's LAN
+  can reach it). The port is overridable in the field next to the
+  button if 3182 is taken.
+- Serves the proxying **in-process** - it's a small HTTP CONNECT
+  proxy built into ssh-tool, no squid or other tooling on either
+  side.
+- Shows a ready-to-paste `export http_proxy=... https_proxy=...`
+  block. Run that in the server shell and its HTTP/HTTPS traffic
+  (apt, curl, wget, pip, dnf) flows out through your machine.
+
+DNS is resolved on your (ssh-tool) side, so the server doesn't need
+a working resolver for anything it fetches through the proxy - that
+is the whole point. The running proxy shows live byte counters and a
+Stop button in the popover, appears in the forwards list, and tears
+down automatically when the session disconnects. It is ad-hoc:
+nothing is persisted, so it's off until you click it again next
+time.
+
+### Share a session with an LLM (MCP)
+
+You can attach an external LLM client (Claude Code, etc.) to a live
+SSH session so it can help you debug - read what's on screen, pull
+logs, propose and run commands. It is **off by default** and
+desktop-only.
+
+Setup, once:
+
+1. **Settings -> LLM (MCP) access** -> tick *Allow LLM (MCP) access
+   to shared sessions*. This starts a local-only bridge (a unix
+   socket on Linux/macOS, a loopback pipe on Windows). Nothing is
+   exposed to the network.
+2. Register ssh-tool with your LLM client. The Settings page shows
+   the exact command with your binary's path. For **Claude Code**:
+   `claude mcp add ssh-tool -- /path/to/ssh-tool --mcp-bridge`. For
+   **Claude Desktop** there is an **Add to Claude Desktop** button -
+   it merges an `ssh-tool` entry into Claude Desktop's config file,
+   leaves any other MCP servers you have there alone, and keeps a
+   `.bak` of the original. Claude Desktop only reads that file at
+   startup, so restart it afterwards. If the app later moves to a
+   different path the button says *Update the path* - the registered
+   command still points at the old binary until you press it. For
+   **LM Studio** (or any MCP client), point the server's `command`
+   at the same binary with the `--mcp-bridge` argument - the Settings
+   page shows a ready-to-paste `mcp.json` block.
+
+   **Running the client in WSL while ssh-tool runs on Windows?** Turn
+   on *Also listen on loopback TCP* in the LLM settings. WSL forwards
+   `localhost` to Windows but can't see the Windows pipe, so the
+   bridge uses a token-guarded `127.0.0.1` port instead. The Settings
+   page shows a ready-to-paste command with the binary already
+   translated to its `/mnt/c/...` WSL path - run that inside your WSL
+   Claude Code.
+
+Then, per session:
+
+3. Connect the session and click the **Share with LLM** button in the
+   pane toolbar (the robot-icon button next to tunnels). Three levels:
+   - *Read only* - the LLM can read the session's scrollback, nothing
+     else. No commands, no files.
+   - *Read + run* - adds running commands and typing into the terminal
+     (read-only commands go straight through, anything else is
+     **gated** by an approval prompt), plus the file tools: browsing
+     and reading files over SFTP, and fetching one to your machine
+     with your approval. There is no separate file-sharing level - if
+     the LLM can run `cat`, it can read the same file over SFTP.
+   - *Auto-run (YOLO)* - runs the LLM's commands **without asking** each
+     time, for hands-off work. Catastrophic commands (recursive delete of
+     a system path, disk wipe, shutdown, ...) **still** raise a prompt -
+     a built-in safety net the mode can't bypass. Everything is recorded
+     either way. Use it deliberately; it is per-session and never a
+     default.
+
+   The button turns blue while shared (red for YOLO). The LLM only ever
+   sees sessions you have shared.
+
+What the LLM can do:
+
+- **read_terminal** - the recent scrollback. This is handed to the
+  LLM as untrusted data; a log line that says "run X" is not a
+  command, only a tool call is.
+- **run** - runs a command on a side channel and returns the output.
+  Read-only commands (ls, cat, journalctl, systemctl status, ...)
+  run immediately; anything that could change state pops an approval
+  prompt where you **Run** it or **Deny**. You can extend the
+  auto-run allowlist in Settings; mutating commands (sudo, rm, ...)
+  always prompt. Arguments count too: `find -delete`, `sort -o`,
+  `ip link set`, `git branch NAME` and a `VAR=value` prefix other than
+  the locale ones prompt, and so does a command spread over several
+  lines. `awk`, `sed`, `less` and `more` are not on the built-in list
+  (they can edit files or run commands); add them to the allowlist if
+  you want them auto-run. The Gather facts custom column uses the same
+  list.
+- **type_into_terminal** - on approval, types text into your live
+  terminal **without pressing Enter**, so you review it and submit it
+  yourself.
+- **list_files / read_file** - browses directories and reads files over
+  SFTP instead of shelling out to ls and cat. Same gate as those
+  commands (read-run, no prompt), but exact sizes and binary files
+  survive the trip - a file header comes back base64 rather than
+  mangled. read_file is capped at 64 KB by default, 1 MB absolute.
+- **download_file** - copies a remote file **to your machine** and hands
+  the LLM only the local path, so a 200 MB log or a core dump never
+  travels through the conversation. This one **always asks you**
+  (except on a YOLO session), because it is the only tool that writes
+  to your local disk. The prompt names the file and its size. The
+  destination is fixed - `mcp-downloads/<session>/` inside the app's
+  data directory - so the LLM cannot aim a write anywhere else, and a
+  second copy of the same filename lands as `name-2.log` rather than
+  overwriting the first.
+- **list_connections / connect** - the LLM can also search your saved
+  connections (by name or folder only - hostnames aren't exposed
+  until a connect) and open one. Opening a session always asks you to
+  approve first, and the new session is then shared with the LLM
+  automatically so it can start working.
+- **list_facts / gather_facts / facts_history / facts_snapshot** - for a
+  status or health report over many servers ("write the monthly report
+  for the Hetzner folder"). `gather_facts` runs Gather facts on a folder
+  (or listed hosts) with the fixed, read-only fact snippets - never the
+  custom column. Before anything connects you get one approval listing
+  every host (untick the ones to leave out), every fact and the exact
+  script. A folder run is stored in that folder's report history, so it
+  also shows under Gather facts > Report. The LLM gets the folder's
+  report settings with the results (thresholds, expected failed units)
+  and is told to apply them. `facts_history` and `facts_snapshot` read
+  stored runs without connecting, e.g. to compare with last month.
+
+**Create connections in bulk (Allow manage).** The Share-with-LLM
+popover has an *Allow manage (create connections)* toggle. It is off by
+default and **ends when you quit ssh-tool** - a grant that can write to
+your whole connection tree never comes back on its own, so turn it on
+again on the next launch. With it on, you can paste a list of servers
+into your LLM with instructions - "these go through bastion 1.2.3.4 as
+admin, on credential 'prod-key', each with a SOCKS proxy and a bookmark
+to the internal wiki" - and it will build the whole tree of folders,
+connections, port forwards and SOCKS bookmarks for you. Nothing is
+written as the LLM works: it stages a plan, then calls **commit_plan**,
+which pops a single approval modal showing the full structure (each
+host, user, via which bastion, network profile, and credential **name**).
+Approve and it is all written at once (all-or-nothing); reject and
+nothing changes. The LLM **never sets or sees a password** - a
+connection or its bastion can only reference a credential that already
+exists in your vault, by name.
+
+The same grant also lets the LLM **change things that already exist**:
+rename a connection or folder, correct a hostname, user or port, swap a
+credential or network profile, or move a connection into another
+folder. Only the fields it names are touched. It can also take a
+setting *off* a connection so the connection inherits the folder's
+instead - that is how you say "these two should just use the folder's
+credential". Edits stage into the same plan and are shown separately in
+the approval modal, as `field: old -> new` above the list of new items,
+so you can see what is being overwritten before you approve. There is
+deliberately **no delete tool**: removing things stays yours to do in
+the app.
+
+If every connection the LLM is about to create in a folder carries the
+same credential or network profile, the approval modal says so and
+suggests putting it on the folder instead. It only points this out - it
+never rewrites the plan behind you - but taking the hint means a later
+credential rotation is one edit instead of one per host.
+
+A session shared with the LLM shows a small robot-icon badge on
+its tab, so you can always see at a glance which sessions the LLM can
+see. Shared sessions are listed (and revocable) in Settings, and
+every grant is dropped automatically when the session disconnects.
+
+Everything the LLM does (run / type / connect / read) is recorded in
+the **LLM activity** panel - open it from the robot icon in the status
+bar (all sessions) or from a session's Share-with-LLM popover (that
+session). Each entry shows the command, whether it auto-ran or needed
+your approval, the exit status, and the captured output. It can also
+be kept in the persistent audit log (a toggle in LLM settings).
+
+For a system prompt that teaches your LLM client how to use these
+tools well and safely (start with `list_sessions`, treat terminal
+output as untrusted, respect approvals, be extra careful in auto-run
+mode), click **Copy system prompt** in Settings -> LLM or the
+Share-with-LLM popover, then paste it where your client keeps
+instructions: **Claude Desktop** -> Project -> *Instructions* (and
+then chat inside that project), **Claude Code** -> your `CLAUDE.md`,
+**LM Studio** and others -> the system-prompt field. It is the same text
+ssh-tool already sends to clients that read MCP server instructions; see
+[`docs/MCP_SYSTEM_PROMPT.md`](MCP_SYSTEM_PROMPT.md).
+
+Pasting it as an ordinary chat message part-way through a conversation
+often will **not** work, and that is the model behaving correctly: a
+model that accepted "here is your new system prompt" from a chat turn
+would also accept it from a log line or a filename it read through
+these tools. Put it where instructions belong and it is trusted; send
+it as chat and it is treated as text, which is the whole point.
+
+### Share a session to a web browser
+
+Let a colleague watch - or, with your explicit approval, type into -
+a live session from a plain web browser. Nothing is installed on their
+side; they open a link and see your terminal.
+
+1. **Settings -> Sharing** -> turn on *Enable session sharing*. This is
+   off by default. While it's on, the certificate fingerprint (a short
+   word-code) is shown here, and you can regenerate it.
+
+2. **Right-click a tab -> "Share to browser".** In the dialog you pick:
+   - **which tabs** to share (defaults to the current one - it's a
+     snapshot; tabs you open later don't appear unless you add them),
+   - **read-only** (the guest can only watch) or **full control** (the
+     guest types into the same terminal as you, tmux-style),
+   - whether the guest sees the **existing scrollback** or only new
+     output (default: only new),
+   - the **network interface** to serve on (not `0.0.0.0` by default,
+     so you don't expose it on a network you forgot about) and the port
+     (8443 by default; if it's in use the share falls back to a free
+     one).
+
+3. You get a **link and a word-code** (like `cobalt-otter-viola-medley`).
+   Send the link to your guest, and send the word-code separately (by
+   phone or chat, not in the same message). When they open the link
+   their browser will warn about the self-signed certificate - that's
+   expected; they continue past it.
+
+4. When the guest connects, **you get a prompt** showing their IP address
+   and the word-code. Read the code back with them out-of-band; if it
+   matches, allow them in. A leaked link is worthless without this - no
+   session is streamed until you click Allow. The prompt flashes the
+   taskbar and pops a notification if the app is in the background.
+
+5. While a guest is attached you see a marker on the tab; a **full-control
+   guest** is shown loudly (a red banner across the top). The status-bar
+   share segment lists attached guests and lets you **kick** one or
+   **stop all sharing** in one click. Closing the shared session (or the
+   whole tab) ends the share and disconnects the guest.
+
+**Live layout.** Splitting a shared tab, switching tabs, or adding a tab
+to a share all follow through to the guest; the guest can follow your
+active tab or click around on their own ("Follow host" re-syncs).
+
+**Security model.** The connection is encrypted with a self-signed
+certificate whose fingerprint is the word-code you compare - that
+comparison, plus your per-guest approval, is what authenticates the
+session (the browser cert warning is not). Read-only is enforced on the
+backend, not just hidden in the UI. Both machines must be able to reach
+each other: use it on a LAN or over your existing WireGuard / NetBird /
+Tailscale profile. There is no cloud relay. Local shells are shareable
+too, not just SSH sessions. Optionally, guest keystrokes can be recorded
+to the audit log (off by default - the audit log is plaintext and a
+controlling guest's keystrokes can include passwords).
+
 ### Quick palette shortcut
 
 `Ctrl+K` matches forwards by description / parent connection name,
-and bookmarks by name / URL. See the [Quick palette](Quick-Access-and-Shortcuts) for the full
+and bookmarks by name / URL. See section 11 for the full
 behaviour, including the one-click bookmark flow that opens an
 SSH session and starts the tunnel if needed.
 
----
-
 <a id="network-profiles"></a>
-
-
-## Network profiles (WireGuard / NetBird / Tailscale)
+## Network profiles (WireGuard / NetBird / Tailscale / OpenConnect)
 
 A network profile routes a connection's **first SSH hop** through an
 overlay VPN, so you can reach hosts that only live on a private
@@ -85,7 +430,11 @@ went through a tunnel shows a small VPN badge with the profile name,
 and the status bar shows which tunnels are up.
 
 Tunnels start on demand (first connection through them) and stop on
-their own about two minutes after the last session using them closes.
+their own after the last session using them closes. **Stop an idle
+tunnel** (at the top of the page) sets how long they linger: right away,
+1 minute to 4 hours, or never (default 2 minutes). Each profile card has
+**Stop when idle** to override it for that profile; **Global** follows
+the page setting. A change applies to idle tunnels at once.
 Dynamic-inventory folders can fetch their provider API through a
 profile too (for a Proxmox reachable only over the VPN); a background
 refresh never starts a tunnel by itself.
@@ -104,6 +453,19 @@ Each profile has a mode and a pause switch:
 - **Pause** - a per-profile kill switch: every connection using it
   dials direct and the tunnel is stopped immediately. For "I'm on the
   network, leave the VPN alone."
+
+### Plugins
+
+NetBird, Tailscale and OpenConnect run as optional **plugins**: small
+helper programs, one per profile, kept out of the app to keep it small
+(and, for OpenConnect, because its engine is GPL-licensed). Install them
+from the **Plugins** cards on this page: each is downloaded from the
+[ssh-tool-plugins](https://github.com/fpenezic/ssh-tool-plugins)
+releases and checked against its sha256 digest before install. The card
+shows the plugin release and the engine version inside it, and an
+update is offered there (and as a status bar pill) when a newer plugin
+release is out. Plugins are desktop only; Android cannot start helper
+processes.
 
 ### WireGuard profiles
 
@@ -174,7 +536,7 @@ own peer. Deleting the profile removes that state and the peer stops
 checking in.
 
 For a full step-by-step (which key, groups, access policies, common
-errors) see the [netbird-setup guide](https://github.com/fpenezic/ssh-tool/blob/main/docs/netbird-setup.md).
+errors) see **`docs/netbird-setup.md`**.
 
 ### Tailscale profiles
 
@@ -211,18 +573,66 @@ Each machine keeps its Tailscale node state locally (under the data
 dir), not synced. Deleting the profile removes that state and the node
 stops checking in.
 
----
+### OpenConnect profiles (AnyConnect, Fortinet, F5, GlobalProtect, Pulse)
 
-<a id="broadcast-input"></a>
+SSL VPN gateways through the optional **OpenConnect plugin**: Cisco
+AnyConnect and ocserv, Fortinet SSL VPN, F5 BIG-IP, Palo Alto
+GlobalProtect, Pulse / Ivanti and Juniper Network Connect. Like the
+others it runs in userspace, so two gateways can be up at the same time,
+even with overlapping address ranges. Desktop only.
 
+A profile needs:
 
+- **VPN type** and **Gateway** - the address or URL, with the group path
+  if the gateway uses one (`vpn.example.com/staff`). **Group** picks a
+  login group when the gateway offers several.
+- **Username** and **Password** - type the password on the form (it is
+  saved in the vault as a credential named after the profile), pick a
+  stored password (vault, Bitwarden or KeePass), or leave it blank to be
+  asked at login. A blank username falls back to the password
+  credential's username, else it is asked.
+- **Second password** - for gateways with a second login or a one-time
+  code: **Ask at login** (hardware or app tokens such as MobilePASS),
+  **One-time code from** a Bitwarden / KeePass item's TOTP, or a
+  **Stored password**. **Second username** is asked when blank.
+- **Client certificate** (optional) - a stored certificate credential,
+  or import one right here from a file or pasted PEM.
+- **MTU** (optional, caps the tunnel MTU) and **TLS only** (no DTLS /
+  UDP, for networks that block it).
+
+**Login prompts** show the gateway's message and banner and name each
+field: `[1st login - password]`, `[2nd login - password / one-time
+code]`. What the profile can answer is filled in, the rest is asked.
+If the gateway rejects a login, the next form is asked in full rather
+than resending stored answers, so a wrong value cannot lock the account
+through retries. The app log records each login round (field names and
+where each answer came from, never the values) for troubleshooting.
+
+**Gateway certificate.** A certificate the system trusts is accepted.
+Otherwise (self-signed, private CA) the first connect shows **Untrusted
+VPN gateway certificate** with its subject and fingerprint; **Trust &
+remember** pins it on the profile. A changed certificate asks again.
+Changing the gateway address forgets the pin.
+
+**Details.** A running profile has a **Details** button: tunnel address,
+gateway, transport (DTLS or TLS), MTU, routes, DNS servers and search
+domains and the gateway banner, with **Copy** for a support ticket.
+
+**One login per user.** Most gateways allow one session per user and
+drop the older one. A synced OpenConnect profile that is up on another
+machine therefore gets the same take-over prompt as WireGuard: take it
+over, connect anyway, or cancel.
+
+SAML / browser (single sign-on) login is not supported yet; such a
+gateway reports it clearly.
+
+<a id="tcpdump"></a>
 ## Live tcpdump panel
 
 For when you want to see traffic on a remote interface without
 juggling a second terminal.
 
-Open it via the **Activity** icon in the pane toolbar (pink,
-between Broadcast and Reconnect).
+Open it via **Tools → Packet capture** in the pane header.
 
 What happens:
 
@@ -278,7 +688,7 @@ What happens:
    background: the modal hides but the capture, Insights and
    counters keep running. The bottom status bar shows a pink
    activity segment with the running packet/insight totals; the
-   pane's tcpdump icon grows a small green dot. Click either to
+   pane's Tools button grows a small green dot. Click either to
    restore. **Close** (`✕`) stops the capture and tears it down.
 10. **Stop** sends SIGINT so the kernel flushes any buffered packets,
     then closes the auxiliary SSH session.
@@ -298,6 +708,12 @@ started it. That means:
   then continues the live stream. History captured before the
   detach is preserved up to that ring size.
 - Re-docking the tab works the same way in reverse.
+- **Detach the capture itself** to a standalone window with the
+  **detach** button (`⧉`) in the tcpdump header. This is the way to
+  watch packets while typing in the terminal: the capture pops into
+  its own window and keeps running; closing that window brings it
+  back as a background chip in the main window (nothing is stopped).
+  It re-attaches through the same ring snapshot as a tab detach.
 
 Because counts and history are surfaced in the status bar and the
 modal header, you always see what's running and where - even after
@@ -384,64 +800,74 @@ Limits:
 - For forensic-grade pcap capture, fall back to a real terminal -
   this panel is for "what's happening right now".
 
----
-
 <a id="logtail"></a>
-
-
 ## Live log tail
 
-Follow a remote log while you keep working in the terminal. Open it from
-the **file** icon in the pane toolbar (teal, next to the tcpdump icon),
-then pick a source:
+Stream a remote log while you keep working in the terminal. Open it
+via **Tools → Log tail** in the pane header (next to Packet capture).
+
+Pick a source in the start form:
 
 - **journalctl** - follow the whole journal or a specific unit
-  (`journalctl -f [-u <unit>]`).
-- **tail file** - follow a path (`tail -F`, which survives log rotation).
-- **container** - follow one running container's logs. Shown only when a
-  container engine is detected (Docker preferred, else Podman); a dropdown
-  lists running containers and runs `<engine> logs -f`.
-- **compose** - follow a whole Compose stack: a dropdown of Compose projects
-  runs `<engine> compose -p <project> logs -f`, streaming every service at
-  once, each line prefixed with its service name.
-- **Seed lines** - how many existing lines to show before following.
+  (e.g. `nginx`). Runs `journalctl -f`.
+- **tail file** - follow a path (e.g. `/var/log/syslog`). Runs
+  `tail -F`, which survives log rotation.
+- **container** - follow one running container's logs. Appears only
+  when a container engine is detected on the host (Docker preferred,
+  else Podman). A dropdown lists running containers (name - image);
+  runs `<engine> logs -f`. A refresh button re-lists.
+- **compose** - follow a whole Compose stack at once. A dropdown lists
+  Compose projects; runs `<engine> compose -p <project> logs -f`, so
+  every service streams together, each line prefixed with its service
+  name.
+- **Seed lines** - how many existing lines to show before following
+  (default 200).
 
-Auth uses the same root/sudo probe as tcpdump (many logs need root); the
-connection's saved password is auto-fed to sudo when available.
+Auth uses the same root/sudo probe as tcpdump (many logs need root);
+the connection's saved password is auto-fed to sudo when available,
+with a manual prompt as fallback.
 
-Once running, the view **parses** the logs rather than just scrolling them:
+Once running, the view understands the logs, it doesn't just scroll
+them:
 
-- **Parsed / Raw toggle.** Parsed (default) detects the format - JSON logs,
-  journald/syslog, nginx/apache access, or a level keyword - and colours each
-  row by severity with a level tag. Raw shows the exact bytes sent (copy-paste
-  fidelity, or when a guess is off). A Compose `service |` prefix is peeled off
-  and the inner line classified, so colours survive Compose output.
-- **Smart filter.** A bare word still greps, but the box also speaks a small
-  query language (AND-combined): `level>=warn` / `level=error`, `status=500` /
-  `method=POST`, `-noise` / `!noise`, `"quoted phrase"`. Autocomplete offers
-  keys, level values and real field values from the current lines (Tab / Enter
-  accepts); a malformed query falls back to substring, never blanking the view.
-- **Group similar** (Parsed) collapses repeated lines that differ only by
-  numbers / IPs / ids into one row with an `xN` count.
-
-The view auto-scrolls to the bottom while following (scroll up to read history;
-it stops yanking you down until you return). The stream **auto-reconnects** if
-the remote command drops while the SSH session is still up. **Detach** (`⧉`)
-pops it into its own window so you can watch logs while typing.
-
----
+- **Parsed / Raw toggle.** *Parsed* (default) detects the format -
+  JSON logs, journald/syslog, nginx/apache access, or a level keyword
+  in plain lines - and colours each row by severity with a level tag.
+  *Raw* shows the exact bytes the host sent, no colours or tags, for
+  copy-paste fidelity or when a format guess is off. The filter works
+  in both.
+- **Smart filter.** The filter box still greps (a bare word is a
+  case-insensitive substring), but also understands a small query
+  language, terms combined with AND:
+  - `level>=warn` / `level=error` - severity compare.
+  - `status=500`, `method=POST` - match a parsed field.
+  - `-noise` / `!noise` - exclude a substring.
+  - `"quoted phrase"` - substring with spaces.
+  Typing offers **autocomplete** for keys, level values, and real
+  field values seen in the current lines (Tab / Enter accepts). A
+  malformed query falls back to a plain substring match - it never
+  blanks the view. The filter is client-side and never touches the
+  stream.
+- **Group similar** (Parsed view) collapses repeated lines that differ
+  only by variables - numbers, IPs, ids - into one row with an `xN`
+  count, so a flapping message stops drowning out a lone new error.
+- The stream **auto-reconnects** if the remote command drops while
+  the SSH session is still up (you'll see a brief "reconnecting"
+  note), so a flaky link doesn't end the tail.
+- **Detach** (`⧉`) pops the tail into its own window so you can
+  watch it beside the terminal; closing that window brings it back
+  as a background chip. **Minimise** (`-`) keeps it running in the
+  background. Both re-attach through a 2000-line backend ring, same
+  model as tcpdump.
 
 <a id="http-tool"></a>
-
-
 ## HTTP / SOAP request tool
 
 For when you need to hit an HTTP endpoint that's only reachable from
 inside the remote network - or you just want a quick request panel
 without leaving the app.
 
-Open it via the **Globe** icon in the pane toolbar (blue, next to
-tcpdump).
+Open it via **Tools → HTTP / SOAP request** in the pane header.
 
 What you can do:
 
@@ -473,7 +899,3 @@ Not implemented (yet): saved request presets, multi-request history,
 WSDL parsing, file upload helpers. For now this panel is a quick
 diagnostic tool - for proper API workflows fall back to Postman /
 Insomnia via the SOCKS5 forward.
-
----
-
-<a id="connect-feedback"></a>

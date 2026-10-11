@@ -1,5 +1,6 @@
 # Dynamic inventory
 
+<a id="dynamic-inventory"></a>
 ## Dynamic inventory (Proxmox / Hetzner / DO / Linode / Vultr / Scaleway / EC2 / Ansible)
 
 A **dynamic folder** auto-populates its contents from an external
@@ -224,7 +225,3 @@ regular connection in the folder, the provider link is dropped,
 the refresh timer stops, and the folder behaves like any other
 folder you created by hand. **Irreversible** from the UI; existing
 pinned connections in the same folder are untouched.
-
----
-
-<a id="quick-palette"></a>
