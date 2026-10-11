@@ -95,12 +95,13 @@ listening forward across the app. See
 
 ## How do I reach hosts on a private network without a system VPN?
 
-Use a **network profile** (WireGuard, NetBird, or Tailscale) - a userspace
-tunnel with no TUN adapter and no admin rights. Assign the profile to a
+Use a **network profile** (WireGuard, NetBird, Tailscale, or a corporate
+SSL VPN such as Cisco AnyConnect, Fortinet or F5) - a userspace tunnel with
+no TUN adapter and no admin rights. Assign the profile to a
 folder and every host under it dials its first SSH hop through the tunnel.
 Auto-mode dials direct when you're on-site and falls back to the tunnel
 when you're remote. See
-[Network profiles](Networking-and-Tunnels#network-profiles-wireguard-netbird-tailscale).
+[Network profiles](Networking-and-Tunnels#network-profiles).
 
 ## Can an LLM help me debug a session?
 
@@ -133,9 +134,23 @@ configure sync. See
 ## Which VPN needs a plugin, and why?
 
 **WireGuard is built in** and works everywhere, including Android.
-**NetBird and Tailscale** run as optional sidecar **plugins** - a separate
-helper process, downloaded and checksum-verified in one click from
-**Settings -> Network profiles -> Plugins**. They're kept out of the main
-app to keep it small, and because the helper process can't run on Android,
-NetBird and Tailscale profiles are desktop-only. See
-[Network profiles](Networking-and-Tunnels#network-profiles-wireguard-netbird-tailscale).
+**NetBird, Tailscale and OpenConnect** (AnyConnect, Fortinet, F5,
+GlobalProtect, Pulse) run as optional sidecar **plugins** - a separate
+helper process, downloaded from
+[ssh-tool-plugins](https://github.com/fpenezic/ssh-tool-plugins) and
+checksum-verified in one click from **Settings -> Network profiles ->
+Plugins**. They're kept out of the main app to keep it small (and the
+OpenConnect engine is GPL-licensed), and because the helper process can't
+run on Android, plugin profiles are desktop-only. See
+[Network profiles](Networking-and-Tunnels#network-profiles).
+
+## Can a verification code be filled in automatically?
+
+Yes, from a TOTP kept in a **Bitwarden / Vaultwarden** item or a **KeePass**
+entry. Set **One-time code from** on a folder or connection and the SSH
+server's code question is answered from it, next to the stored password or
+key; an OpenConnect VPN profile can take its second password the same way.
+ssh-tool does not store TOTP secrets itself - both factors in one vault
+would be a single factor. Hardware and app tokens (MobilePASS and the like)
+are typed into the login prompt. See
+[One-time codes](Connections-and-Credentials#one-time-codes-totp).

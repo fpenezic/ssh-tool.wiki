@@ -2,7 +2,7 @@
 
 ![Network profiles](images/network-profiles.png)
 
-_WireGuard, NetBird and Tailscale profiles. NetBird and Tailscale install as one-click plugins._
+_WireGuard, NetBird, Tailscale and OpenConnect (AnyConnect, Fortinet, F5, GlobalProtect, Pulse) profiles. All but WireGuard install as one-click plugins._
 
 <a id="port-forwards"></a>
 ## Port forwards
