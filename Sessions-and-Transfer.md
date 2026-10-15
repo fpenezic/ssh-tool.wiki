@@ -382,7 +382,7 @@ QEMU VMs and LXC containers.
 ### Generic VNC (your own hosts)
 
 Any saved connection can open a VNC console. In the connection editor,
-the **VNC console** section has:
+the **VNC** tab has the on/off switch and:
 
 - **RFB port** - default 5900 (inheritable from the folder).
 - **Reach the port** - *Direct* dials `host:port`; *Through SSH* dials
@@ -394,8 +394,10 @@ the **VNC console** section has:
   server demands auth, noVNC prompts in the panel. Tunnelled
   localhost-bound servers often have no password.
 
-Open it from the editor's "Open console" button or the connection's
-right-click menu.
+Open it from the editor's **VNC** button or the connection's
+right-click menu. To open it on a double-click instead of a terminal
+(a host you only reach over VNC), set **Double-click opens** to **VNC
+console** in the General tab.
 
 ### How it works
 
