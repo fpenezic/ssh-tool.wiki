@@ -514,8 +514,12 @@ left holds **General** (plugins, defaults, the app proxy), your profiles
 through the app proxy) and **New profile**. A profile opens on four tabs:
 **Overview** (mode, idle stop, how many connections and web bookmarks use
 it, when the session ends), **Settings** (the profile itself, and Delete),
-**Proxy** and **Details**; **Test**, **Pause**, **Browser** and **Stop**
-sit above them. Assign a profile to a
+**Proxy** and **Details**. Above them: **Connect** brings the tunnel
+up now (it turns into **Disconnect** while the tunnel runs), **Pause** /
+**Resume** shows the pause switch's state (yellow while paused; Pause
+stops the tunnel, Resume connects it again), and
+**Browser**, after a divider, opens a browser through the
+profile. Assign a profile to a
 folder or a connection via its **Network** setting (in the detail
 pane); the setting inherits down the tree like the others, so a whole
 "client-X" folder can go through one tunnel. A pane whose first hop
@@ -547,6 +551,19 @@ Each profile has a mode and a pause switch:
   dials direct and the tunnel is stopped immediately. For "I'm on the
   network, leave the VPN alone."
 
+### Profiles on several machines
+
+With profile sync on, a profile's tunnel can only be up on one machine
+at a time: two machines with the same identity degrade a WireGuard
+tunnel on both, and most VPN gateways drop the older login. A running
+tunnel is recorded in the synced storage, and connecting through the
+same profile on another machine opens **Network profile in use**:
+**Take over** asks the other machine to disconnect and connects here
+once it has (a countdown shows the wait), **Connect anyway** ignores
+it, **Cancel** leaves both alone. Quitting the app releases its
+records (it waits two seconds at most); a machine that quit before
+that, or crashed, counts as gone after about 100 seconds.
+
 ### Plugins
 
 NetBird, Tailscale, OpenConnect, OpenVPN and Check Point run as optional **plugins**: small
@@ -558,8 +575,16 @@ under **General -> Plugins** on this page: each is downloaded from the
 releases and checked against its sha256 digest before install. The card
 shows the plugin release and the engine version inside it, and an
 update is offered there (and as a status bar pill) when a newer plugin
-release is out. Plugins are desktop only; Android cannot start helper
-processes.
+release is out. Downloads exist for Windows and Linux; on macOS build
+the plugin from the ssh-tool-plugins repository and put it in the
+plugins folder, where the app finds it.
+
+Plugins are desktop only: Android cannot start helper processes.
+Profiles still sync to the phone, and there a plugin profile is marked
+**not on mobile**. On **Auto** it dials directly (no probe), which
+works when the official VPN app is connected as the system VPN; on
+**Always** the connect is refused with that explanation. WireGuard
+profiles are built in and work on Android as on the desktop.
 
 ### Browser through a profile
 
@@ -659,8 +684,8 @@ from the matching release and checksum-verified). Until it's
 installed, the NetBird option points you at the download.
 
 > **Desktop only.** The NetBird plugin runs as a separate helper
-> process, which Android can't spawn - so NetBird profiles are
-> Windows / Linux / macOS only. WireGuard profiles, by contrast, are
+> process, which Android can't spawn - so NetBird profiles work on
+> the desktop only (see Plugins above for Android). WireGuard profiles, by contrast, are
 > built into the core and work on Android too.
 
 A NetBird profile needs three things:

@@ -347,10 +347,15 @@ in tabs under the header; the editor reopens on the tab you used last.
 
 **Connection**
 
-- **Jump hosts** - the chain as it will be dialled: this computer,
-  each hop with its connection's icon, then this host. The line under
-  it says where the chain comes from (this connection, a folder, or
-  none). **Edit chain** opens the editor: one row per hop, in connect
+- **Path** - the route as it will be dialled: this computer, the
+  network profile the first hop goes through (a dashed card in the VPN
+  colour, with its kind, up / down / paused and "auto" when it is used
+  only if the host is not reachable directly), each jump hop with its
+  connection's icon, then this host. The line under it says where the
+  chain and the network come from: this connection, a folder, or - when
+  the connection sets no network itself - the bastion that supplies the
+  first hop, whose network profile the first hop then uses. Clicking
+  the network card jumps to the **Network** setting. **Edit chain** opens the editor: one row per hop, in connect
   order. A hop is either **Manual** (hostname, port, user, credential)
   or a **Saved connection**: any saved connection or any host of an
   inventory folder. A saved-connection hop reads the bastion's address,
@@ -537,8 +542,14 @@ Each credential has a **kind** that determines auth behaviour:
 
 ### Tree operations
 
-- Drag credentials between credential folders.
-- Drop on empty area below the tree = move to root.
+- **Drag and drop** works like the connections tree. Every row is a
+  drop target: the middle of a folder row drops into that folder, its
+  top or bottom edge next to it, and a credential row into that
+  credential's folder. Only the empty area below the rows moves to the
+  top level. The folder that receives the drop is highlighted; a drop
+  that would change nothing shows the no-drop cursor. A multi-selection
+  (credentials, or folders) moves as one. There is no manual order:
+  credentials and their folders sort by name.
 - Click a folder row to select it (chevron toggles expand).
   **Ctrl/Cmd+click** toggles folders in/out of a multi-selection,
   **Shift+click** ranges across the visible list - same gestures as
@@ -582,12 +593,15 @@ When a credential is selected:
   no manual `puttygen` step. A picked `.ppk` is absorbed into the vault
   rather than left as a file link, since the key is only usable once
   converted.
-- **Used by** - lists the folders / connections referencing this
-  credential. Each entry is a shortcut: click it to switch to the
-  Connections view, expand the ancestor folders, select the row and
-  scroll it into view.
-- **Delete** - confirm dialog with usage references so you see
-  which folders / connections still point at this credential.
+- **Used by** - every place that references this credential: folders
+  and connections (login, one-time code, jump hosts), inventory folders
+  (API token, VNC login), network profiles (password, client
+  certificate, setup key, auth key), Infisical servers and the sync
+  target, each with what it uses the credential for. Click a folder or
+  connection to reveal it in the Connections view; a network profile
+  opens on its Settings tab, the others open their Settings section.
+- **Delete** - refused while anything in **Used by** still points at
+  the credential, so nothing is left referencing a deleted one.
 - **History** - list of past rotations (timestamp / note /
   rotated_by). Metadata-only audit trail.
 - **Previous secrets** (passwords + API tokens) - collapsible

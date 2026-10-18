@@ -240,6 +240,23 @@ Side-nav with grouped panels (last-opened section persists as
   and port forwards keep running while hidden. If a session is
   alive and you click × *without* close-to-tray on, you'll get a
   warn-before-quit confirm prompting you to disconnect.
+- **Tray icon** - a click shows or hides the window. The right-click
+  menu has **Show window**; **VPN profiles** and **Tunnels**, each
+  ticked while it runs, where a click starts or stops it without
+  opening the window (a failure comes back as a notification);
+  **Favorites** and **Recent** (the last 10 connected, favorites left
+  out - the same lists as Quick access above the tree), where a click
+  opens the window and connects like a double-click in the tree;
+  **Lock vault**; and **Quit**, which asks
+  first when sessions are open, the same as closing the window. Empty
+  submenus are left out.
+- **Startup → Reopen last session** - **Ask** (default) offers to
+  reconnect the tabs that were open at the last quit once the vault
+  unlocks, **Always** does it without asking, **Never** starts empty
+  (the last session is still remembered). SSH connections, inventory
+  hosts and local shells come back with their titles, tab groups and
+  split panes; quick connects and VNC consoles do not. A pane that
+  cannot reconnect is dropped and its split closed.
 
 ### Appearance → Terminal
 
