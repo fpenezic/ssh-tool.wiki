@@ -271,6 +271,12 @@ SSH session so it can help you debug - read what's on screen, pull
 logs, propose and run commands. It is **off by default** and
 desktop-only.
 
+Connections marked **Sensitive** (on them or on a folder above them,
+see [Connection editor](#connection-editor)) are off limits in every
+LLM tool: not listed, not opened, not changed, not used as a jump host.
+The LLM cannot change a folder that is sensitive or holds a sensitive
+connection either, since its settings flow down to those hosts.
+
 Setup, once:
 
 1. **Settings -> LLM (MCP) access** -> tick *Allow LLM (MCP) access

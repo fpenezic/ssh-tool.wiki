@@ -12,7 +12,7 @@ _The connection tree with folders, favorites (Quick Access), and tag filters._
 - Folders form a tree. Each folder has **inheritable settings**:
   default username, default port, default credential, jump host
   chain, color tag, auto-reconnect, verbose connect log, initial
-  command.
+  command, sensitive.
 - Connections live under a folder (or at root). They override any
   inherited setting per-connection.
 
@@ -314,6 +314,13 @@ in tabs under the header; the editor reopens on the tab you used last.
   **VNC console** is offered once VNC is on for the connection, **Kafka**
   once [Kafka](Sessions-and-Transfer#kafka) is.
   *Inherit* names the value it gets and the folder it comes from.
+- **Sensitive** - Yes / No / Inherit. Marks production or otherwise
+  critical hosts. The LLM (MCP) cannot list, open, change or route
+  through them; a Database tab lists the statements that change data
+  and asks before running them; Kafka asks for the topic or group name
+  before a delete. Set it on a folder (customer, prod) and it covers
+  every connection and subfolder there; **No** on a connection opts it
+  out.
 - **Hostname / IP address** and **Port**, **Username**
 - **Credential** - pick from your credential list, or leave blank
   to inherit from a folder. **None** (first in the list) stops the
