@@ -306,11 +306,13 @@ in tabs under the header; the editor reopens on the tab you used last.
 **General**
 
 - **Name**
-- **Double-click opens** - Terminal / Tunnel / VNC console / Inherit.
+- **Double-click opens** - Terminal / Tunnel / VNC console / Kafka /
+  Inherit.
   What a double-click or Enter does; the other actions stay in the
   header and the right-click menu. **Tunnel** runs the connection
   without a shell, see [Tunnel connections](Networking-and-Tunnels#tunnel-connections).
-  **VNC console** is offered once VNC is on for the connection.
+  **VNC console** is offered once VNC is on for the connection, **Kafka**
+  once [Kafka](Sessions-and-Transfer#kafka) is.
   *Inherit* names the value it gets and the folder it comes from.
 - **Hostname / IP address** and **Port**, **Username**
 - **Credential** - pick from your credential list, or leave blank
@@ -400,6 +402,8 @@ when the tunnel failed or a forward is not listening.
 
 **VNC** - the [VNC console](#generic-vnc-your-own-hosts) settings.
 
+**Kafka** - the [Kafka](Sessions-and-Transfer#kafka) settings.
+
 **Advanced**
 
 - **Verbose connect log** - On / Off / Inherit. Emits TCP / handshake
@@ -411,8 +415,8 @@ when the tunnel failed or a forward is not listening.
   comes from (collapsed; for debugging).
 
 A folder's editor has the same tabs (General, Connection, Terminal,
-Tunnels, Advanced) with the settings its connections inherit, each in
-the same place as on a connection.
+Tunnels, Kafka, Advanced) with the settings its connections inherit, each
+in the same place as on a connection.
 
 ### Local-shell connections
 

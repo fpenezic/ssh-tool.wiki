@@ -72,6 +72,17 @@ SuperPuTTY**. SSH sessions become connections and the SessionId folder
 tree is rebuilt; RDP / telnet / other protocols are counted and skipped.
 SuperPuTTY stores no passwords, so attach credentials afterwards.
 
+### kafka-tool import
+
+The kafka-tool Kafka GUI keeps its cluster profiles in
+`~/.config/kafka-tool/profiles.json`. Load it in **Settings → Import →
+kafka-tool**. Every profile becomes a connection with [Kafka](Sessions-and-Transfer#kafka)
+enabled, in a `kafka-tool` folder: the SSH host (with its proxy jump) and
+the bootstrap as that host sees it when the profile used a tunnel, else the
+brokers directly with the Kafka tab as the default action. SSH passwords go
+to the vault (unlock it first); key files are not read, so attach a key
+credential afterwards - the import lists which connections need one.
+
 ### Export connections / archive
 
 - Generate a TOML or JSON archive containing:

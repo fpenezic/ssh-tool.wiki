@@ -263,6 +263,7 @@ down automatically when the session disconnects. It is ad-hoc:
 nothing is persisted, so it's off until you click it again next
 time.
 
+<a id="llm-mcp"></a>
 ### Share a session with an LLM (MCP)
 
 You can attach an external LLM client (Claude Code, etc.) to a live

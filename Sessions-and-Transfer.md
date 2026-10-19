@@ -407,6 +407,142 @@ URL), and the app relays RFB to Proxmox or the tunnelled/direct VNC
 port. The webview never needs custom headers or TLS-skip. Detaching a
 console tab to its own window and redocking works like any other tab.
 
+<a id="kafka"></a>
+## Kafka
+
+Browse and work with a Kafka cluster from the connection that reaches it.
+Kafka is a service on a connection, like the VNC console: you switch it on
+in the connection (or once on a folder of a cluster's hosts) and the
+connection opens a **Kafka tab** next to its terminals. No separate tool, no
+local port per broker, no `/etc/hosts` entries and no sshuttle.
+
+### Turning it on
+
+In the connection editor (or a folder's), the **Kafka** tab:
+
+- **Bootstrap servers** - the seed brokers, comma separated; a missing port
+  means 9092. Write them as they are seen from where the brokers are
+  dialed: from the SSH host when Kafka runs on it or behind it (often
+  `127.0.0.1:9092` on a broker host).
+- **Reach the brokers** - *Through SSH* (the default): one SSH session to
+  this host carries every broker connection, and the broker names the
+  cluster advertises are resolved on that host, so a cluster that only
+  exists on the far side works as is. *Direct / from the jump host*: the
+  brokers are dialed from the connection's last jump host, or from this
+  machine over its network profile - the host itself is not SSHed.
+- **Writes** - *Read-only* refuses every write (produce, topic and group
+  changes) in the app's backend, not only in the UI. Meant for production.
+- **TLS** (end to end, inside the tunnel), with an optional *skip
+  certificate check* for test clusters, and **SASL** (PLAIN, SCRAM-SHA-256,
+  SCRAM-SHA-512) with a **SASL credential** - a password credential whose
+  default username and password are the login, so vault, KeePass,
+  Bitwarden and Infisical credentials all work.
+
+To have double-click / Enter open the Kafka tab instead of a terminal (a
+connection that exists for its cluster), set **Double-click opens** to
+**Kafka** on the General tab.
+
+Every setting inherits through folders like the SSH ones; **Resolved &
+inherited** on the General tab shows what applies.
+
+### Opening it
+
+**Kafka** next to Connect in the connection header, **Open Kafka** in the
+connection's right-click menu, on a terminal tab's right-click menu (for a
+host with Kafka on), or the default action as above. A second open of the
+same connection brings its tab forward. The SSH session opens with the
+first request, with the usual host-key and password prompts; the tab says
+where it is waiting. If the session drops, the next request reconnects it.
+
+The Kafka tab is a normal tab: it detaches to its own window and back,
+splits (a split opens a terminal on the same host - watch a topic, tail the
+broker log), comes back with *Reopen last session* and with workspaces, and
+can be shared with an LLM.
+
+### Topics
+
+The left column lists the topics with their partitions and retained message
+count, flags under-replicated and offline partitions, and filters as you
+type (internal topics on request). **+** creates a topic (partitions,
+replication factor, config overrides).
+
+Clicking a topic opens it in a tab above the view, or switches to its tab if
+it is open already; **Groups** and **Brokers** are pinned at the start of the
+row. A topic tab stays alive while another is in front - its consumer keeps
+reading and its filters, selected record and subtab are where you left
+them - until you close it (the x, or middle-click), which ends the consumer
+and frees its buffer. To read one topic twice - say a key filter for one
+value in one tab and for another in the next - middle-click the topic in
+the list or use **+ Tab** in the topic's header: the second tab is named
+`topic (2)` and has its own consumer, filters and buffer share.
+Splitting or moving the Kafka tab, detaching it to
+another window or reloading the window keeps the topic tabs and their
+consumers too. A green dot with a count marks a topic that is being
+listened to, in the list, on its tab and, as a number, on the connection's
+tab at the top (the tooltip lists the topics); it turns red when a consumer
+fails. Reopen last session and workspaces bring the topic tabs back open,
+without starting their consumers. A topic opens on its own subtabs:
+
+- **Messages** - the consumer, below.
+- **Produce** - key, value and headers as text or base64, null key / value
+  (a tombstone), a partition or the key-hash default, JSON formatting.
+- **Partitions** - leader, replicas, ISR and offsets per partition.
+- **Config** - the overrides set on the topic (or every value with the
+  broker defaults), edited as `key=value` lines.
+- **Metrics** - messages, rate, throughput, average stored size and size on
+  disk (leaders and all replicas), sampled every 15 s while open.
+- **Actions** - add partitions, change the replication factor (partitions
+  reassigned round robin, the brokers copy in the background), truncate
+  (delete every record, keep the topic) and delete. Delete and truncate ask
+  first; on a connection marked *sensitive* you type the topic name.
+
+### Consuming
+
+Pick where to start - the last N records of every partition, the
+beginning, new records only, an offset, or a time - a partition or all, an
+optional record limit, and whether to **stop at end** (the end offsets as
+they were when you started). The consumer never joins a consumer group and
+never commits an offset: reading a topic here cannot move anyone's real
+consumers.
+
+Records arrive in a list (partition, offset, time, key, value); a record
+opens below with its value pretty-printed when it is JSON, a hex dump when
+it is binary, its key and headers. The filter matches key, value and
+headers as you type; **export** saves the shown records as NDJSON. The app
+keeps the newest records of a consumer and says how many older ones it
+dropped: up to 10,000, within a memory budget of 256 MiB per Kafka tab that
+its consumers share equally - running ones and finished ones that still
+hold records (Clear or closing the topic tab gives the share back), so
+listening to more topics keeps fewer records of each.
+
+**Keep only** (key contains / value contains / header contains) is a match
+done before storing: a record is kept only if it contains every filled text,
+ignoring case, anywhere in the full key, value or a header name or value.
+The rest are counted but not stored, so the status line reads "3 matched of
+48k read", and a limit counts matches (a limit of 1 stops at the first
+hit). It applies when Consume starts; the filter above the list still
+searches what is already buffered. Texts are plain substrings, no regex. A
+binary payload matches on the text inside it (strings in Protobuf or Avro)
+and on the base64 the list shows for it.
+
+### Consumer groups and brokers
+
+**Groups** lists the consumer groups with state, members and total lag. A
+group shows its members and the committed offset, end offset and lag per
+partition; with the group stopped you can **reset its offsets** on a topic
+(to the beginning, the end, back N records, an offset or a time) or delete
+it. **Brokers** shows the cluster id, the controller and every broker's
+advertised address.
+
+### LLM access (MCP)
+
+Share a Kafka tab from its robot button like any session, or let the LLM
+open one with `open_kafka` (you approve). It can then list and describe
+topics and groups and read records - capped in count and bytes, never
+committing - and, with read-run, produce records you approve one by one.
+Topic and group administration is not available to it. See
+[Share a session with an LLM](Networking-and-Tunnels#llm-mcp) for the bridge itself.
+
 <a id="broadcast-input"></a>
 ## Broadcast input (multi-session)
 
