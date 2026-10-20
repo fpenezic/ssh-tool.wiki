@@ -418,7 +418,8 @@ local port per broker, no `/etc/hosts` entries and no sshuttle.
 
 ### Turning it on
 
-In the connection editor (or a folder's), the **Kafka** tab:
+In the connection editor (or a folder's), the **Services** tab, below the
+database:
 
 - **Bootstrap servers** - the seed brokers, comma separated; a missing port
   means 9092. Write them as they are seen from where the brokers are
@@ -448,7 +449,8 @@ inherited** on the General tab shows what applies.
 
 ### Opening it
 
-**Kafka** next to Connect in the connection header, **Open Kafka** in the
+**Open** next to Connect in the connection header (Kafka when the host has
+no database, else under its arrow), **Open Kafka** in the
 connection's right-click menu, on a terminal tab's right-click menu (for a
 host with Kafka on), or the default action as above. A second open of the
 same connection brings its tab forward. The SSH session opens with the
@@ -547,8 +549,9 @@ Topic and group administration is not available to it. See
 <a id="databases"></a>
 ## Databases
 
-Browse and query a PostgreSQL or MySQL / MariaDB database from the
-connection that reaches it. Like Kafka, the database is a service on a
+Browse and query a PostgreSQL, MySQL / MariaDB or ClickHouse database, an
+OpenSearch / Elasticsearch cluster or a Redis server from the connection
+that reaches it. Like Kafka, the database is a service on a
 connection: switch it on in the connection (or once on a folder of
 database hosts) and the connection opens a **Database tab** next to its
 terminals. Through SSH (the default), every database connection rides the
@@ -557,12 +560,17 @@ connection's SSH session, so a server that only listens on the host's
 
 ### Turning it on
 
-In the connection editor (or a folder's), the **Database** tab:
+In the connection editor (or a folder's), the **Services** tab, which holds
+the database and Kafka:
 
-- **Engine** - PostgreSQL, or MySQL / MariaDB.
+- **Engine** - PostgreSQL, MySQL / MariaDB, ClickHouse (over its HTTP
+  interface, see [ClickHouse](#clickhouse) below), OpenSearch /
+  Elasticsearch (see [OpenSearch / Elasticsearch](#opensearch)) or Redis /
+  Valkey (see [Redis](#redis)).
 - **Address** - host and port as seen from where the database is dialed:
   from the SSH host when it runs there or behind it. Empty means
-  `127.0.0.1` and the engine's port (5432 / 3306).
+  `127.0.0.1` and the engine's port (5432 / 3306 / 8123 / 9200 / 6379;
+  ClickHouse with TLS on takes 8443).
 - **Database** - the one the tab opens first; empty takes the server's
   default for the login.
 - **Login** - a password credential whose default username and password are
@@ -612,7 +620,7 @@ One Database tab already shows every database of its server, and each
 query tab picks the one it runs on. When a host needs more than one
 login or server - *prod* and *stage* with different users, read-only for
 one of them, or PostgreSQL and MySQL side by side - list them under
-**Databases on this host** in the connection's Database tab: a name, and
+**Databases on this host** in the connection's Services tab: a name, and
 only what differs (database, login, writes, engine, address); empty
 fields take the values above. Each is a row under the connection in the
 tree (unless its **Show in tree** is off), opens its own tab
@@ -622,7 +630,8 @@ the connection; folders hold the defaults.
 
 ### Opening it
 
-**Database** next to Connect in the connection header, **Open database** in
+**Open** next to Connect in the connection header (the default database;
+its arrow lists every database and Kafka), **Open database** in
 the connection's right-click menu, on a terminal tab's right-click menu, or
 the default action as above. A second open of the same connection brings
 its tab forward. The SSH session opens with the first request, with the
@@ -665,12 +674,132 @@ completion of the table names listed so far.
 - With several statements, each result is a chip above the grid. Result
   sets show in a grid that stays fast with many rows: click a cell and
   **Ctrl+C** copies it, double-click (or Enter) opens the full value below -
-  JSON pretty-printed. **CSV** and **JSON** save the rows.
+  JSON pretty-printed. A click on a column header sorts the rows (again for
+  descending, a third time back to the server's order): numbers as
+  numbers, `NULL` last. **Ctrl+F** (or the magnifier under the grid) keeps
+  only the rows with the text in any column and marks the cells; **Esc**
+  closes it. Both work on the rows already fetched - on a table's Data
+  view that is the page shown - and `#` keeps each row's number from the
+  server. **CSV** and **JSON** save the rows as shown.
 - On a connection marked *sensitive*, statements that change data are
   listed for confirmation before they run.
 
-Values are shown the way `psql` and the `mysql` client print them: numbers
-keep their precision, `NULL` is marked, binary columns show as hex.
+Values are shown the way `psql`, the `mysql` client and `clickhouse-client`
+print them: numbers keep their precision, `NULL` is marked, binary columns
+show as hex.
+
+<a id="clickhouse"></a>
+### ClickHouse
+
+ClickHouse is reached over its HTTP interface (port 8123, 8443 with TLS),
+through the SSH session like the others. What differs:
+
+- **No transactions.** Commit and Roll back never show. Read-only rests on
+  the statement check (`SELECT`, `WITH`, `SHOW`, `EXPLAIN`, `DESCRIBE`,
+  `EXISTS`) and on the server: every statement of a read-only tab runs with
+  `readonly = 2`, which ClickHouse itself enforces - a query cannot lift it
+  with its own `SETTINGS`. A login whose profile is already read-only is
+  left as it is.
+- **Sessions.** Each query tab is a ClickHouse session: `SET` and `USE`
+  carry from one run to the next. The server ends a session idle for an
+  hour (its `max_session_timeout`); the next run starts a fresh one with
+  the defaults.
+- **Stop** closes the request and sends `KILL QUERY`. A login without the
+  right to kill queries only gets the close: a query that has not started
+  returning rows (a long aggregation) then runs on until it finishes, and
+  the tab waits for it.
+- **Results.** Arrays, maps and tuples show as ClickHouse prints them
+  (`['a','b']`, `{'k':'v'}`). A statement with its own `FORMAT` clause
+  (`FORMAT JSONEachRow`) comes back as one **output** column, a row per
+  line. `INSERT` reports the rows written.
+- **The tree** lists databases with their size on disk (from
+  `system.parts`, when the login may read it), tables with their engine's
+  row count, views and materialized views. **Data** reads in the table's
+  `ORDER BY` key, **Structure** shows the primary key, the sorting key and
+  the data-skipping indexes, and **DDL** is the server's own
+  `CREATE TABLE`.
+
+<a id="opensearch"></a>
+### OpenSearch / Elasticsearch
+
+One engine covers both (and forks such as the Wazuh indexer); which one
+answers is read from the server. Port 9200; a cluster with its security
+plugin on usually wants TLS **Require** (its certificate is self-signed).
+The login is a user and password; a password with no username is sent as
+an Elasticsearch API key. **Database** is not used: the tree shows the
+cluster as the one database.
+
+- **The tree** lists indices with their document count and size, aliases
+  (as views, with the indices behind them) and data streams. Indices
+  starting with a dot show with **system**. **Data** reads 200 documents at
+  a time (`_search` with `from` / `size`, up to the index's 10 000 window),
+  one column per field with nested objects flattened (`meta.color`) and
+  arrays as JSON. **Structure** is the mapping, multi-fields included, and
+  **DDL** is `GET /index`: settings, mappings and aliases.
+- **Query tabs** take Kibana console requests and SQL, mixed in one
+  script. A request is a line with the method and path, its JSON body on
+  the lines below; `#` and `//` lines are comments, and `"""` strings
+  hold raw text (a SQL query, a script). `_bulk` and `_msearch` bodies may
+  be pretty-printed: they are sent one document per line.
+
+  ```
+  GET /logs-*/_search
+  {
+    "query": { "match": { "message": "timeout" } },
+    "size": 50
+  }
+
+  SELECT host, count(*) FROM logs GROUP BY host;
+  ```
+
+  **Ctrl+Enter** runs the request or statement under the cursor.
+- **Results.** Search hits come back as a grid (`_index`, `_id`, `_score`,
+  then the document's fields) with the total hit count below it; `_cat`
+  requests as a grid too (sent with `format=json` unless you ask for
+  another); SQL as a grid, paged through the cursor up to the row limit.
+  Anything else, aggregations included, is the response's JSON,
+  pretty-printed a line per row. An error shows the cluster's type and reason.
+- **Read-only** sends only GET and HEAD requests, POST to the search
+  endpoints (`_search`, `_count`, `_msearch`, `_mget`, `_field_caps`,
+  `_validate`, `_explain`, `_analyze`, `_termvectors`, `_rank_eval`) and
+  SQL that reads. The cluster has no read-only session, so this check is
+  all the tab can do: a login with a read-only role is the real guard.
+- **Stop** closes the request; the cluster cancels a search whose client
+  went away. There are no sessions or transactions.
+
+<a id="redis"></a>
+### Redis
+
+Redis and the servers that speak its protocol (Valkey, KeyDB), port 6379,
+TLS as for the others. The login is an ACL user and password; a password
+with no username is the `requirepass` password. **Database** is the
+database number (`3` or `db3`; empty is 0).
+
+- **The tree** lists the numbered databases (all of them when the login
+  may read `CONFIG GET databases`, else the ones with keys) and, in each,
+  the keys grouped by the part before their first `:` (`user:*`,
+  `session:*`; keys without one under *(no prefix)*). Groups come from a
+  `SCAN` of up to 10 000 keys; on a bigger keyspace the counts say they
+  are from a sample.
+- **Data** lists a group's keys, sorted, with type, TTL (`-1`: none),
+  size (bytes of a string, elements of a collection) and the value: a
+  string's start, a collection's first 20 elements as JSON. **DDL** shows
+  the pattern and the types seen.
+- **Query tabs** run one command per line, quoted as in `redis-cli`
+  (`SET k "two words"`, `"\x00"` escapes); `#` and `//` lines are comments.
+  `HGETALL`, `CONFIG GET` and `... WITHSCORES` come back as two columns,
+  `INFO` as section / name / value, `SCAN` as its keys with the next cursor
+  below the grid, other arrays a row per element; `OK` and integer replies
+  show as the result's message. `SELECT` carries to the next run.
+  `MONITOR`, `SUBSCRIBE`, `SYNC`, `HELLO`, `RESET`, `QUIT` and
+  `CLIENT REPLY` are refused: they would take the connection over.
+- **Stop** closes the tab's connection, which also breaks off a blocking
+  command (`BLPOP`, `XREAD BLOCK`); the next run connects again on the
+  same database.
+- **Read-only** sends only read commands (an allowlist that checks
+  subcommands: `CONFIG GET` reads, `CONFIG SET` does not; `EVAL_RO` and
+  `FCALL_RO` read, `EVAL` does not). Redis has no read-only session, so an
+  ACL user limited to `+@read` is the real guard.
 
 ### Tables
 
