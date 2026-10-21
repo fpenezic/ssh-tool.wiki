@@ -434,7 +434,7 @@ instructions: **Claude Desktop** -> Project -> *Instructions* (and
 then chat inside that project), **Claude Code** -> your `CLAUDE.md`,
 **LM Studio** and others -> the system-prompt field. It is the same text
 ssh-tool already sends to clients that read MCP server instructions; see
-[`docs/MCP_SYSTEM_PROMPT.md`](MCP_SYSTEM_PROMPT.md).
+[`docs/MCP_SYSTEM_PROMPT.md`](https://github.com/fpenezic/ssh-tool/blob/main/docs/MCP_SYSTEM_PROMPT.md).
 
 Pasting it as an ordinary chat message part-way through a conversation
 often will **not** work, and that is the model behaving correctly: a
@@ -553,7 +553,8 @@ Each profile has a mode and a pause switch:
 - **Auto** - probe a direct dial first (short timeout); only if that
   fails bring the tunnel up. Good for a host reachable directly when
   you're on-site and only via VPN from elsewhere. On-site connects
-  show no VPN badge because they really went direct.
+  show no VPN badge because they really went direct. While the tunnel
+  is up, connects use it straight away without the probe.
 - **Pause** - a per-profile kill switch: every connection using it
   dials direct and the tunnel is stopped immediately. For "I'm on the
   network, leave the VPN alone."
@@ -584,7 +585,9 @@ shows the plugin release and the engine version inside it, and an
 update is offered there (and as a status bar pill) when a newer plugin
 release is out. Downloads exist for Windows and Linux; on macOS build
 the plugin from the ssh-tool-plugins repository and put it in the
-plugins folder, where the app finds it.
+plugins folder (`~/Library/Application Support/ssh-tool/plugins`), where
+the app finds it. The macOS build script (`scripts/macos-build.sh`)
+builds and copies the plugins you pick - see [docs/macos.md](https://github.com/fpenezic/ssh-tool/blob/main/docs/macos.md) for it and for the steps by hand.
 
 Plugins are desktop only: Android cannot start helper processes.
 Profiles still sync to the phone, and there a plugin profile is marked
@@ -782,6 +785,14 @@ A profile needs:
 - **VPN type** and **Gateway** - the address or URL, with the group path
   if the gateway uses one (`vpn.example.com/staff`). **Group** picks a
   login group when the gateway offers several.
+- **Backup gateways** (optional) - further gateways of the same VPN, one
+  per line, as FortiClient's list of remote gateways. Connect tries the
+  gateway, then each backup in order, moving on only when one does not
+  answer at all (no TLS handshake within 10 seconds). A gateway that
+  answers and rejects the login is not retried on the next one, so a
+  wrong password is sent once. A session kept open by the idle stop
+  resumes on the gateway that holds it, tried first. Needs OpenConnect
+  plugin v1.3 or newer.
 - **Username** and **Password** - type the password on the form (it is
   saved in the vault as a credential named after the profile), pick a
   stored password (vault, Bitwarden or KeePass), or leave it blank to be
@@ -828,7 +839,8 @@ reconnects on its own with the same session either way.
 Otherwise (self-signed, private CA) the first connect shows **Untrusted
 VPN gateway certificate** with its subject and fingerprint; **Trust &
 remember** pins it on the profile. A changed certificate asks again.
-Changing the gateway address forgets the pin.
+Each gateway keeps its own pin, by address: changing an address forgets
+its pin, reordering the gateways keeps them.
 
 **Details.** A running profile's **Details** tab shows the tunnel address,
 gateway, transport (DTLS or TLS), MTU, routes, DNS servers and search

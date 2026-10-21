@@ -5,6 +5,11 @@
 <a id="first-launch"></a>
 ## First launch - vault setup
 
+Windows, Linux and Android have release downloads. macOS has none (it
+would need an Apple Developer ID): there `scripts/macos-build.sh` builds
+and installs the app and the VPN plugins you pick after a few
+questions - see [docs/macos.md](https://github.com/fpenezic/ssh-tool/blob/main/docs/macos.md).
+
 On first launch the app shows a **vault gate**. The vault stores
 credential secrets (passwords, private keys, opkssh material)
 encrypted on disk with:
@@ -38,7 +43,8 @@ tree is re-protected.
 The main window has a top tab bar with four sections:
 
 - **Connections** - folder tree on the left, connection editor on the
-  right.
+  right. With nothing selected the right side shows the home pane
+  (see §3, Home pane).
 - **Credentials** - credential folder tree on the left, credential
   editor on the right.
 - **Settings** - side-nav with grouped settings panels.
