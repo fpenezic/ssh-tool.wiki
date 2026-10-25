@@ -516,7 +516,7 @@ NetBird tailnet) without setting up a system-wide VPN. Everything runs in
 several profiles can be up at once toward different networks.
 
 Manage profiles in **Settings -> Network profiles**: the list on the
-left holds **General** (plugins, defaults, the app proxy), your profiles
+left holds **Plugins & proxy** (plugins, defaults, the app proxy), your profiles
 (a green dot when the tunnel is up, **via proxy** when it is reachable
 through the app proxy) and **New profile**. A profile opens on four tabs:
 **Overview** (mode, idle stop, how many connections and web bookmarks use
@@ -578,7 +578,7 @@ NetBird, Tailscale, OpenConnect, OpenVPN and Check Point run as optional **plugi
 helper programs, one per profile, kept out of the app to keep it small
 (and, for OpenConnect and Check Point, because their engines are GPL /
 AGPL licensed). Install them
-under **General -> Plugins** on this page: each is downloaded from the
+under **Plugins & proxy** on this page: each is downloaded from the
 [ssh-tool-plugins](https://github.com/fpenezic/ssh-tool-plugins)
 releases and checked against its sha256 digest before install. The card
 shows the plugin release and the engine version inside it, and an
@@ -618,7 +618,7 @@ SOCKS credentials, the same as the SSH dynamic forwards); it closes after
 
 ### App proxy (programs and a CI runner through the VPNs)
 
-The **app proxy** (General -> App proxy) is one SOCKS5 proxy for things
+The **app proxy** (Plugins & proxy -> App proxy) is one SOCKS5 proxy for things
 outside the app - a CI runner, `curl`, a script, a database tool - that
 reaches every profile you mark **Reachable through the app proxy** (a
 profile's Proxy tab). Each address goes through the VPN whose networks
@@ -634,37 +634,130 @@ A profile's networks are the routes the server pushed (from the last
 connect; a full-tunnel default route is left out), the addresses of
 connections in the tree that use it, and any **Extra networks** on its
 Proxy tab, which lists them all. Host names of those connections go to
-their profile as well and are resolved inside the VPN. When two profiles
-carry the same network, the more specific one wins, then the one that is
-up; **When networks overlap, use** picks one profile to take every
-address its networks contain. The summary under it names each overlap
-and which profile wins it.
+their profile as well and are resolved inside the VPN.
 
-For a **GitLab runner in Docker**, without touching `.gitlab-ci.yml`:
+When two profiles carry the same network (two customers that both push
+`10.0.0.0/8`, say):
 
-1. Turn the app proxy on. **Copy gateway command** (the "A CI runner in
-   Docker" card) gives a `docker run` for a small gateway container
-   (tun2socks) that sends only the marked profiles' networks into the
-   proxy (**Show networks** lists them). Everything else - your GitLab,
-   cache, registry - stays on the normal network. After adding a profile
-   or a network, recreate the gateway with a freshly copied command.
-2. In the runner's `config.toml`, under `[runners.docker]`:
-   `network_mode = "container:sshtool-gw"`. Every job container then
-   shares the gateway's network. Docker refuses `extra_hosts` together
-   with this mode; move those entries to the gateway (`--add-host` on
-   its `docker run`), the jobs see its hosts file.
+- An address **pinned** to a profile - added by hand under its **Extra
+  networks**, or the address of a connection that uses it - always goes
+  through that profile.
+- Otherwise a profile ticked under **When networks overlap** takes every
+  address its networks contain, the higher one first (arrows to reorder),
+  however specific another profile's route is.
+- Otherwise the most specific network wins, then the profile that is up.
+
+The summary names each overlap and which profile wins it, and **Which VPN
+for...** answers for one address or name, with the reason ("pinned to
+it", "priority 1", "most specific network").
+
+**Connections with a jump host** (under the app proxy, off until you tick
+it, as it opens every such connection to the proxy's clients):
+a connection in the tree that has a jump host - set on it or on a
+folder, a connection from the tree or a host typed - is reached through
+the app proxy the way its terminal connects. Its network profile comes
+up as its mode says (a bastion behind a VPN works), the jump chain is
+walked through the shared bastion pool, and the address is opened from
+the last hop. The client (a CI job, `curl`) never sees a key or a
+password. An address is pinned to that path, even when the connection
+also has a network profile (the profile only reaches the first hop); a
+name is sent to the last hop to resolve when the client passes names
+(`socks5h://`), while a CI job resolves names itself and needs **Extra
+hosts** for them; the address given there then follows the
+connection's path too. The first connect may ask for a host key or a login in
+the app while the client waits.
+
+While a shared bastion is open - for terminals, the app proxy or CI jobs
+alike - the status bar shows it (its host, or how many); the tooltip
+lists each with how many users it has, or that it is idle and closing.
+
+### CI runner (GitLab jobs through the VPNs)
+
+**CI runner** (in the Network profiles list, under Plugins & proxy) runs a
+GitLab runner in Docker whose jobs reach your customers through the app
+proxy - several customers at once, each address through the VPN whose
+networks contain it or the jump host of the connection it belongs to - without touching `.gitlab-ci.yml`. It needs Docker
+(Docker Desktop on Windows and macOS) and the app proxy turned on, with
+at least one profile marked **Reachable through the app proxy** or a
+connection with a jump host.
+
+Either **Set up here** (GitLab URL, the runner token from GitLab's *New
+runner* page, a job image) or **Import config.toml** - your existing
+runner's file, used as written (cache, image, volumes, extra_hosts); only
+the docker executor is supported. Tokens and cache keys (S3 access and
+secret keys, GCS and Azure keys) move to the vault and read `(saved in
+the vault)` in the form: leave that to keep one, type a new value to
+replace it, empty it to remove it. Several `[[runners]]` in one file (a
+self-hosted GitLab and gitlab.com, say) share the runner container and
+its gateway. The config.toml is put together at start and copied into
+the runner container, never written to your disk.
+
+The CI runner belongs to the machine it runs on: its settings, tokens and
+cache keys are not part of the synced profile (the vault keys carry this
+machine's id), so a second machine neither starts the same runner nor
+overwrites its token. Set it up on each machine with that machine's own
+runner. The same goes for whether the app proxy listens and on which
+address and port; which VPNs go through it, their order and the jump-host
+switch do sync.
+
+While the runner runs, the gateway follows the app proxy: a VPN, a
+network or a connection with a jump host added later is in its routes
+within 20 seconds, without a restart and without cutting running jobs.
+
+**Start** creates three things: a docker network for the jobs
+(`sshtool-ci`), a gateway container (`sshtool-ci-gw`) that is that
+network's router, and the runner (`sshtool-ci-runner`). The gateway sends
+the VPNs' networks into the app proxy and everything else out as usual:
+the clone, the cache, registries and the internet stay off the VPNs as
+long as no customer's networks contain their addresses. The runner URL
+and an S3 cache address are kept off even then; anything else in such a
+range (a registry, say) needs an entry under **Never through a VPN**.
+Images the runner pulls for a job come through Docker itself and never
+go through the gateway. The exclusions are addresses, looked up at
+Start: a GitLab or cache name that does not resolve then is not excluded
+(the log says so), and one that later resolves to a new address needs a
+Stop and Start.
+**Extra hosts** (`name:ip`) are names the jobs must resolve that only the
+customer's DNS knows - a job resolves names with your normal DNS.
+**Stop**, or quitting ssh-tool, removes all three: without the app there
+is no proxy. **Stop when the vault locks** (on by default) does the same
+when the vault locks, by hand or by the idle auto-lock: a running runner
+holds its tokens and cache keys in its container. **Start with the app**
+starts it again once the vault is open. **Logs** shows the runner's log.
+
+Notes:
+
+- The app's VPNs do not touch your system DNS or routes, so your own
+  GitLab stays reachable by name while any number of them are up.
+- A Linux Docker host (not Docker Desktop) cannot reach a proxy on
+  `127.0.0.1`: set the app proxy's listen address to the docker bridge
+  address (`172.17.0.1`) or `0.0.0.0`, firewalled. Start says so.
+- Only TCP goes through the VPNs (SSH, HTTPS, databases).
+- A GitLab running in Docker on the same machine and reached through a
+  published port is not reachable from the jobs' network (Docker's port
+  mapping only answers from its own bridge); a GitLab elsewhere is fine.
+
+### Proxy for other programs and containers
+
+**Copy proxy address** (the "A program on this machine" card) is for
+`curl`, a script or a database tool. For a container that cannot use a
+proxy, **Copy gateway command** gives a `docker run` for a gateway
+(`sshtool-gw`, tun2socks) that sends only the marked profiles' networks
+into the proxy (**Show networks** lists them); run your container with
+`--network container:sshtool-gw`. After adding a profile or a network,
+recreate the gateway with a freshly copied command. A GitLab runner cannot
+use this mode (it gives every job a hostname, which Docker refuses there):
+use **CI runner** above.
 
 A profile can also have a **Separate proxy for this VPN only** (its Proxy
 tab): its own port and password and its own gateway command
-(`sshtool-gw-<profile>`), for one runner per customer that must stay
-apart from the others, overlapping address ranges included.
+(`sshtool-gw-<profile>`), for a container that must stay apart from the
+other customers, overlapping address ranges included.
 
 Docker Desktop reaches a proxy on `127.0.0.1` through
 `host.docker.internal`; a Linux Docker host needs the proxy on the
-docker bridge address (or `0.0.0.0`, firewalled). Only TCP goes through
-(SSH, HTTPS, registries); a job resolves names with its own DNS, so a
-name only the customer's DNS knows needs an address (or an `--add-host`
-on the gateway).
+docker bridge address (or `0.0.0.0`, firewalled). A name only the
+customer's DNS knows needs an address, or an `--add-host` on the gateway.
 
 ### WireGuard profiles
 
