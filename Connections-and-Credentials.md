@@ -29,6 +29,8 @@ Collapsible; collapsed state persists.
 ### Home pane
 
 With nothing selected in the tree, the right side shows an overview
+(back to it: the **Home** button in the Connections header, **Esc** in
+the tree once any filter is cleared, or a click on empty tree space),
 built from what the app already keeps. Nothing is fetched from a server
 and no host is contacted for it, except the liveness probe below.
 
@@ -334,6 +336,19 @@ connection), **VNC** when the console is on, and **...** with **Use a
 different credential...** and **Delete connection**. The settings sit
 in tabs under the header; the editor reopens on the tab you used last.
 
+**Unsaved changes.** Edits are kept until you click **Save** (or press
+Ctrl+S). Save is greyed out while nothing differs from what is stored;
+with changes it turns orange (**Save \***), a **Discard** button
+appears next to it, and an "Unsaved changes" line with **Save now** /
+**Discard** sits under the fields. Switching editor tabs keeps them.
+Leaving the connection with changes - another row in the tree,
+Ctrl/Shift+click, Home, Esc - asks first: **Save**, **Discard** or
+**Stay**. The same goes for a half-filled forward form when you switch
+tabs, and for the folder editor. A switch over an inherited setting
+(VNC, Kafka, Database) that you turn on and off again goes back to
+inheriting, so it is not a change. The forwards themselves (Forwards
+tab) are saved by their own Create / Save, not by the connection's Save.
+
 **General**
 
 - **Name**
@@ -369,7 +384,10 @@ in tabs under the header; the editor reopens on the tab you used last.
   unset on the connection.
 - **Icon** - Upload PNG/SVG/JPG/WebP/GIF (≤256 KB). Clears to the
   default monitor icon.
-- **Tags** - chip editor with type-and-enter.
+- **Tags** - chip editor: Enter, a comma or leaving the field adds the
+  tag, Backspace in an empty field removes the last one, and tags
+  already in use are offered while you type (most used first). The
+  credential editor uses the same field.
 - **Notes** - markdown textarea with an **Edit / Preview** toggle.
   Supports headings (`#` through `######`), `**bold**`, `*italic*`,
   `` `inline code` ``, fenced code blocks, `-`/`*`/`+` unordered
@@ -617,7 +635,9 @@ Each credential has a **kind** that determines auth behaviour:
 
 When a credential is selected:
 
-- **Name**, **hint**, **tags**, **default username** - inline edit.
+- **Name**, **hint**, **tags**, **default username**, **expiry** -
+  **Edit** opens them; Save is greyed out until something changed, and
+  leaving the credential with changes asks Save / Discard / Stay.
   Clearing the hint and saving removes it. Edit mode also exposes an
   **Icon** picker (upload PNG/SVG/JPG/WebP/GIF or choose from the
   library), same as connections and folders.
@@ -656,6 +676,9 @@ When a credential is selected:
   is hard-coded at 5 today; a configurable slider is on the
   roadmap.
 
+A click on empty space in the credential list, or **Esc** there, clears
+the selection.
+
 When a credential **folder** is selected, the header exposes:
 **Rename**, **+ Folder** (subfolder), **+ Credential** (creates in
 this folder), **Delete**.
@@ -663,7 +686,8 @@ this folder), **Delete**.
 ### Creating a credential
 
 Click `+` in the credentials header (or **+ Credential** in a folder
-header). Modal walks through:
+header). Modal walks through (every kind also takes **Tags**, the same
+chip field as connections):
 
 - **Password** - name + password. A 5-segment **strength meter**
   shows entropy + label (very weak / weak / fair / strong / very

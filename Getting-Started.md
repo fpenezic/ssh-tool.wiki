@@ -44,7 +44,8 @@ The main window has a top tab bar with four sections:
 
 - **Connections** - folder tree on the left, connection editor on the
   right. With nothing selected the right side shows the home pane
-  (see §3, Home pane).
+  (see §3, Home pane); the **Home** button in the tree header, **Esc**
+  in the tree or a click on empty tree space goes back to it.
 - **Credentials** - credential folder tree on the left, credential
   editor on the right.
 - **Settings** - side-nav with grouped settings panels.

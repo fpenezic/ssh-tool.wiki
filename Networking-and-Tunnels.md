@@ -618,7 +618,8 @@ SOCKS credentials, the same as the SSH dynamic forwards); it closes after
 
 ### App proxy (programs and a CI runner through the VPNs)
 
-The **app proxy** (Plugins & proxy -> App proxy) is one SOCKS5 proxy for things
+The **app proxy** (Plugins & proxy -> App proxy, turned on with the
+switch next to its title) is one SOCKS5 proxy for things
 outside the app - a CI runner, `curl`, a script, a database tool - that
 reaches every profile you mark **Reachable through the app proxy** (a
 profile's Proxy tab). Each address goes through the VPN whose networks
@@ -633,7 +634,11 @@ one closes. The app has to be running; the listener starts with it.
 A profile's networks are the routes the server pushed (from the last
 connect; a full-tunnel default route is left out), the addresses of
 connections in the tree that use it, and any **Extra networks** on its
-Proxy tab, which lists them all. Host names of those connections go to
+Proxy tab, which lists them all. On the Proxy tab **Reachable through the
+app proxy** and **Separate proxy for this VPN only** apply on the click;
+the listen address, port and extra networks wait for **Save** (with
+**Discard**, both greyed out while nothing changed). The app proxy's own
+listen address and port work the same way. Host names of those connections go to
 their profile as well and are resolved inside the VPN.
 
 When two profiles carry the same network (two customers that both push

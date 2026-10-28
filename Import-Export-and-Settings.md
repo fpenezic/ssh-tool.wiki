@@ -155,7 +155,12 @@ to root with a warning.
 ## Settings
 
 Side-nav with grouped panels (last-opened section persists as
-`settings_active_section`):
+`settings_active_section`). A switch, tick box or choice takes effect
+on the click. Text fields (addresses, ports, paths, server settings)
+wait for **Save**, which is greyed out until something changed, with
+**Discard** and an "Unsaved changes" marker next to it. A network
+profile with unsaved changes asks Save / Discard / Stay before another
+profile opens.
 
 ### Appearance → Appearance
 

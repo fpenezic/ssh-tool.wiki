@@ -130,6 +130,7 @@ typing without an extra click.
 | **Space** | Select without connecting |
 | **Double-click connection** | Connect |
 | **Delete** | Delete selected connection / folder (confirm modal - Enter confirms, Esc cancels) |
+| **Esc** | Clear an active name filter; with none, back to the home pane |
 | **Right-click** | Open context menu (positions itself to stay on-screen) |
 | **Right-click empty area** | New connection / New folder at root |
 
