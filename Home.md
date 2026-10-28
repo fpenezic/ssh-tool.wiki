@@ -5,11 +5,21 @@
 Cross-platform SSH connection manager: a tree of connections with folders
 and inheritance, an encrypted credential vault, a multi-tab terminal with
 split panes, port forwards (incl. SOCKS5), userspace VPN profiles
-(WireGuard / NetBird / Tailscale), dynamic inventory from a dozen cloud
-and virtualisation providers, opkssh certificate auth, and encrypted
-profile sync. Windows, Linux, macOS, and Android.
+(WireGuard built in; NetBird, Tailscale, OpenConnect, OpenVPN and Check
+Point as plugins), Kafka and Database tabs, dynamic inventory from a
+dozen cloud and virtualisation providers, opkssh certificate auth, and
+encrypted profile sync. Windows, Linux, macOS, and Android.
 
-Built with Go + [Wails v3](https://v3alpha.wails.io/) and Svelte 5.
+Built with Go + [Wails v3](https://wails.io/) and Svelte 5.
+
+## Install
+
+**[Installation](Installation)** - step by step for every platform:
+
+- **Windows** - one `.exe` from [Releases](https://github.com/fpenezic/ssh-tool/releases), no installer. [Details](Installation#windows)
+- **Linux** - apt and dnf repository (`apt upgrade` / `dnf upgrade` keep it current), `.deb` / `.rpm`, or the plain binary. [Details](Installation#linux)
+- **macOS** - one build script that clones, builds and installs the app. [Details](Installation#macos)
+- **Android** - the signed APK from Releases. [Details](Installation#android)
 
 ## Guide
 
@@ -43,12 +53,9 @@ Built with Go + [Wails v3](https://v3alpha.wails.io/) and Svelte 5.
 - **[Android / mobile](Mobile)** - what the mobile build does and its
   differences from desktop.
 
-## Install
-
-Grab the latest build for your platform from the
-[Releases](https://github.com/fpenezic/ssh-tool/releases) page. The
-NetBird and Tailscale VPN helpers are optional one-click plugins
-downloaded from within the app (Settings -> Network profiles -> Plugins).
+The VPN plugins (NetBird, Tailscale, OpenConnect, OpenVPN, Check Point)
+are optional one-click downloads from within the app (Settings -> Network
+profiles -> Plugins).
 
 > This wiki is generated from `docs/USER_GUIDE.md` in the repo and tracks
 > the latest release.
