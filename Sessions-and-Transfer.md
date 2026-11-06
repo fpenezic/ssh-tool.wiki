@@ -549,8 +549,8 @@ Topic and group administration is not available to it. See
 <a id="databases"></a>
 ## Databases
 
-Browse and query a PostgreSQL, MySQL / MariaDB, Oracle, SQL Server or
-ClickHouse database, an OpenSearch / Elasticsearch cluster or a Redis
+Browse and query a PostgreSQL, MySQL / MariaDB, Oracle, SQL Server, IBM Db2
+or ClickHouse database, an OpenSearch / Elasticsearch cluster or a Redis
 server from the connection
 that reaches it. Like Kafka, the database is a service on a
 connection: switch it on in the connection (or once on a folder of
@@ -565,17 +565,19 @@ In the connection editor (or a folder's), the **Services** tab, which holds
 the database and Kafka:
 
 - **Engine** - PostgreSQL, MySQL / MariaDB, Oracle (see [Oracle](#oracle)),
-  SQL Server (see [SQL Server](#mssql)), ClickHouse (over its HTTP
+  SQL Server (see [SQL Server](#mssql)), IBM Db2 (see [Db2](#db2)),
+  ClickHouse (over its HTTP
   interface, see [ClickHouse](#clickhouse) below), OpenSearch /
   Elasticsearch (see [OpenSearch / Elasticsearch](#opensearch)) or Redis /
   Valkey (see [Redis](#redis)).
 - **Address** - host and port as seen from where the database is dialed:
   from the SSH host when it runs there or behind it. Empty means
-  `127.0.0.1` and the engine's port (5432 / 3306 / 1521 / 1433 / 8123 /
-  9200 / 6379; ClickHouse with TLS on takes 8443).
+  `127.0.0.1` and the engine's port (5432 / 3306 / 1521 / 1433 / 50000 /
+  8123 / 9200 / 6379; ClickHouse with TLS on takes 8443).
 - **Database** - the one the tab opens first; empty takes the server's
   default for the login. On Oracle the field is **Service**: the service
-  name to log in to.
+  name to log in to. On Db2 it is the database to connect to, and it is
+  required.
 - **Login** - a password credential whose default username and password are
   the database login, so vault, KeePass, Bitwarden and Infisical
   credentials all work. A credential without a password works for trust
@@ -594,7 +596,7 @@ the database and Kafka:
   would otherwise commit on its own and escape the transaction;
   `SELECT ... INTO OUTFILE` is refused too). It is a strong guard, but the
   real guarantee is a login with read-only grants - use one for production.
-  Oracle and SQL Server differ, see their sections.
+  Oracle, SQL Server and Db2 differ, see their sections.
 - **TLS** - *Require* (encrypted, certificate not checked) or *Verify
   certificate* (it must match the address's host name), end to end inside
   the tunnel.
@@ -621,25 +623,18 @@ is what **Double-click opens -> Database** opens.
 ### Several databases on one host
 
 One Database tab already shows every database of its server, and each
-query tab picks the one it runs on. When a host needs more than one
-login or server - *prod* and *stage* with different users, read-only for
-one of them, or PostgreSQL and MySQL side by side - list them under
-**Databases on this host** in the connection's Services tab: a name, and
-only what differs (database, login, writes, engine, address); empty
-fields take the values above. Each is a row under the connection in the
-tree (unless its **Show in tree** is off), opens its own tab
-(`host / stage`) on double-click or Enter, and is in the right-click menu
-as **Open database stage**. The list belongs to
-the connection; folders hold the defaults.
+query tab picks the one it runs on. When a host needs more than one login or server - *prod* and *stage* with different users, read-only for one of them, or PostgreSQL and MySQL side by side - list them under **Databases on this host** in the connection's Services tab: a name, and only what differs (database, login, writes, engine, address); empty fields take the values above. Each is a row under the connection in the tree (unless its **Show in tree** is off), opens its own tab (`host / stage`) on double-click or Enter, and is in the right-click menu as **Open database stage**.
+
+A folder can hold the list too (**Databases on every host in this folder** in the folder's Database settings): a replicated cluster lists *prod* and *stage* once, and every connection under the folder shows them, before the ones it lists itself. Empty fields take each connection's own values, so one entry works on every node. On a connection, an inherited database is shown with the folder it comes from; it is edited in that folder, but the connection can give it its own login, hide it (**Show in tree** off, or **Remove** on its tree row, which hides it on that connection only) or make it the default.
 
 ### Opening it
 
 **Open** next to Connect in the connection header (the default database;
 its arrow lists every database and Kafka), **Open database** in
 the connection's right-click menu, on a terminal tab's right-click menu, or
-the default action as above. A second open of the same connection brings
-its tab forward. The SSH session opens with the first request, with the
-usual host-key and password prompts.
+the default action as above. A second open of the same connection brings its tab forward. The SSH session opens with the first request, with the usual host-key and password prompts.
+
+While the tab is open the app checks the server every 20 seconds: a trivial `SELECT 1` (`FROM DUAL` on Oracle, `FROM SYSIBM.SYSDUMMY1` on Db2) on the SQL engines, on ClickHouse, OpenSearch and Redis the same version and current-user request the tab starts with (`SELECT version(), currentUser()...`, `GET /` with the security plugin's authenticate call, `INFO server` and `ACL WHOAMI`). The tab's dot and the database's row in the tree are green only while the server answers, red once it does not (a stopped server, a failover, a dropped VPN behind a live SSH session; the tab's tooltip says why), and plain while it connects or after the tab is closed. When the server answers again they turn green by themselves, and a list that failed to load in the meantime is read again once; if that fails too, **Try again** or the reload button at the top of the list reads it. The check keeps the SSH session in use while the tab is open; it runs on the tab's tree and table connection, not in a query tab's own session, so a server's idle timeout can still end a query tab's session (its settings and temporary tables go with it). Whether the next run recovers on its own depends on the engine; if a run fails after a long pause, close the query tab and open a new one.
 
 The Database tab is a normal tab: it detaches to its own window and back,
 splits (a split opens a terminal on the same host), comes back with *Reopen
@@ -677,14 +672,7 @@ completion of the table names listed so far.
   open, and closing the tab asks first (closing rolls it back).
 - With several statements, each result is a chip above the grid. Result
   sets show in a grid that stays fast with many rows: click a cell and
-  **Ctrl+C** copies it, double-click (or Enter) opens the full value below -
-  JSON pretty-printed. A click on a column header sorts the rows (again for
-  descending, a third time back to the server's order): numbers as
-  numbers, `NULL` last. **Ctrl+F** (or the magnifier under the grid) keeps
-  only the rows with the text in any column and marks the cells; **Esc**
-  closes it. Both work on the rows already fetched - on a table's Data
-  view that is the page shown - and `#` keeps each row's number from the
-  server. **CSV** and **JSON** save the rows as shown.
+  **Ctrl+C** copies it, double-click (or Enter) opens the full value below - JSON pretty-printed. A click on a column header sorts the rows (again for descending, a third time back to the server's order): numbers as numbers, `NULL` last; in a SQL table's Data view the header sorts the whole table on the server instead (see Tables). **Ctrl+F** (or the magnifier under the grid) keeps only the rows with the text in any column and marks the cells; **Esc** closes it. It works on the rows already fetched - on a table's Data view that is the page shown - and `#` keeps each row's number from the server. **CSV** and **JSON** save the rows as shown, including edited cell values.
 - On a connection marked *sensitive*, statements that change data are
   listed for confirmation before they run.
 
@@ -782,6 +770,44 @@ Microsoft SQL Server (MSSQL) and Azure SQL. What differs:
   partition statistics. SQL Server has no `SHOW CREATE TABLE`: **DDL** is
   rebuilt from the catalog (views show their own definition).
 
+<a id="db2"></a>
+### Db2
+
+IBM Db2 for Linux, UNIX and Windows (LUW), over its own DRDA protocol with
+a pure-Go driver: no IBM client to install. What differs:
+
+- **Database** is required: the database to connect to (`SAMPLE`, ...).
+  The tree lists the schemas in it, with `SYS*`, `NULLID` and `SQLJ` as
+  **system**, and the tab starts on the login's own schema. Port 50000.
+- **SQL PL blocks** - a compound statement (`BEGIN ... END`) or a
+  `CREATE [OR REPLACE] PROCEDURE / FUNCTION / TRIGGER / MODULE` keeps its
+  own semicolons and runs to a line holding only `@` (the `db2 -td@`
+  convention) or `/`. `CALL` shows the first result set a procedure
+  returns.
+- **Rows** - the driver reads a whole result before it shows any of it, so
+  a query gets `FETCH FIRST n ROWS ONLY` (the tab's row limit, plus one to
+  show the cut) added before it is sent. A query that already ends in its
+  own `FETCH FIRST` / `LIMIT`, `FOR READ ONLY` or an isolation clause
+  (`WITH UR`) runs as written: bound it yourself.
+- **Read-only.** The driver has no read-only transaction: a read-only tab
+  sends only `SELECT`, `WITH` and `VALUES` - no `CALL`, SQL PL block, query
+  over `INSERT` / `UPDATE` / `DELETE` / `MERGE` (`FINAL TABLE`,
+  `OLD TABLE`) or `NEXT VALUE FOR` - with autocommit off, and rolls each
+  run back (Db2 rolls back DDL too). A login with read-only grants is the
+  real guarantee.
+- **Transactions** - statements autocommit, as on Oracle; `COMMIT` and
+  `ROLLBACK` are passed through.
+- **DDL** of a table is rebuilt from the catalog (the server's own comes
+  from `db2look`, which SQL cannot reach); views and materialized query
+  tables show their own text. Row counts are `CARD` from the last
+  `RUNSTATS`.
+- Each connection goes through a short-lived listener on this machine's
+  `127.0.0.1` (the driver takes no other route) that hands it to the
+  route **Reach the database** picks: the SSH session with *Through SSH*,
+  the jump host or network profile with *Direct*. With TLS on *Verify
+  certificate*, the certificate is checked against the real server name,
+  not `127.0.0.1`; *Require* encrypts without checking it.
+
 <a id="opensearch"></a>
 ### OpenSearch / Elasticsearch
 
@@ -873,8 +899,34 @@ CREATE`; on PostgreSQL rebuilt from the catalog, without partitioning,
 storage options, ownership and grants). **Query** opens a query tab on the
 table.
 
-Statements that change data are recorded in the audit log (the statement,
-cut to 300 characters, and the rows affected or the error).
+**Following foreign keys.** On PostgreSQL, MySQL / MariaDB, Oracle, SQL Server and Db2, a cell in a foreign key column shows a small link icon (not on NULL). Click it and the tab moves to the row that value references: the referenced table, filtered to that key (all of its columns for a composite key). Keep following from there; a breadcrumb above the grid shows the path (`orders / customers (id = 42) / countries (code = HR)`), **Back** returns one step and a click on a crumb jumps back to it. Structure and DDL show the table you are on. The key values are sent as parameters, so reading them is as read-only as browsing. A column that belongs to several keys asks which one to follow.
+
+**Referenced by** (under the grid, same engines) walks the other way: pick a row and it lists the tables whose foreign keys point at it, each with how many of their rows do (counted up to 50, shown as `50+` beyond). A click opens those rows, on the same breadcrumb.
+
+**Filter and sort on the server.** **Filter** opens conditions on columns (`=`, `<>`, `<`, `>`, `<=`, `>=`, `LIKE`, `NOT LIKE`, `IS NULL`, `IS NOT NULL`; all must hold), applied to the whole table, not just the page; a header click sorts the table (ascending, descending, off), with the primary key after it so Prev / Next stay stable. Values go as parameters.
+
+**Copy as SQL** puts `INSERT` or `DELETE` statements for the picked row, or the whole page, on the clipboard, in the engine's own syntax (binary values as hex literals, Oracle dates as `TIMESTAMP '...'`).
+
+**Editing cells.** Double-click a cell, then **Edit** in the value pane: **Set** (or **Set NULL**) marks the cell as changed, in yellow. Nothing is sent: **Script** opens the changes as `UPDATE` statements in a query tab, keyed by the primary key, to read and run there (on a sensitive connection Run asks first, as for any write); **Discard** drops them. Moving to another page or table asks before it drops unsent edits. A table without a primary key gets statements that name every column and say so. Not offered on a read-only connection.
+
+**Query timeout.** In the connection's (or folder's) Database settings, **Query timeout (s)** stops a query tab's statement that runs longer, on the server, the way **Stop** does; the result says so. Empty inherits, 0 means no limit (the default). It applies to Database tabs opened after the change.
+
+Statements that change data are recorded in the audit log (the statement, cut to 300 characters, and the rows affected or the error).
+
+### Query tabs: plans and completion
+
+- **Explain** (PostgreSQL, MySQL / MariaDB) shows the server's plan for the statement under the cursor as a tree: each step, the table and index it uses, its estimated cost and rows, and its conditions. The statement itself does not run.
+- Completion offers a table's **columns** once the script names the table (after `table.` or its alias, `o.`), fetched in the background for the tables you use.
+
+### ER diagram
+
+The diagram button next to a schema (PostgreSQL, SQL Server) or a database (MySQL / MariaDB, Oracle, Db2) in the database list opens its **ER diagram**: every table as a box with its columns (primary key columns marked `PK`, foreign key columns `FK`, a `?` after a type that takes NULL) and a line for each foreign key, from the key's column to the column it references. Tables that others point at sit left of the ones pointing at them; tables with no key to or from another one go in a grid under the rest.
+
+Drag a box by its header to move it, drag the background to pan, Ctrl + wheel (or `-` / `+`) to zoom, **Fit** to see it all. Hovering a box lights up its keys and the tables they join; **Find tables** lights up the matching tables and their neighbours. A double-click on a header opens the table. **keys only** folds every box to its key columns (on by itself above 120 tables). Moved boxes stay where you put them, with the tab; **Arrange** lays them out again. A key to a table in another schema has no line; hovering its column says where it goes.
+
+### Sessions
+
+The activity button at the top of the database list opens **Sessions**: the server's other sessions with user, database, client, state, how long the statement has run, what it waits on and which session blocks it (PostgreSQL, MySQL / MariaDB, SQL Server, Oracle, Db2). Pick one and **Stop statement** (PostgreSQL, MySQL, Oracle) or **End session**; both ask first, are recorded in the audit log and are refused on a read-only connection. **auto** refreshes every 3 seconds. Seeing other users' sessions takes a monitoring grant on most servers (`pg_monitor`, `PROCESS`, `VIEW SERVER STATE`, `SELECT_CATALOG_ROLE`, Db2 monitor authority); without one the server's error shows, or only your own sessions.
 
 ### LLM access
 
@@ -1000,7 +1052,8 @@ ships the full pane tree as an opaque blob, not just session IDs.
 ### Redock
 
 Click the **Redock** button in the detached window's topbar, or
-drag the tab back to the main window's tab bar. The pane tree
+drag the tab back into the main window (anywhere: tab bar, terminal,
+any view). The pane tree
 travels back with the same serialisation, so a redocked split-pane
 tab arrives in the main window intact.
 
