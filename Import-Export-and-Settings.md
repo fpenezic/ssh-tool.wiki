@@ -5,7 +5,7 @@
 <a id="import-export"></a>
 ## Import / Export
 
-All import/export flows live in **Settings → Import / Export**.
+All import/export flows live in **Settings > Import** and **Settings > Export connections**.
 The **Import** section is one page with a source picker at the top:
 Devolutions RDM, OpenSSH config, MobaXterm, PuTTY / KiTTY, SuperPuTTY,
 and ssh-tool archive. Every import is additive - existing rows are
@@ -40,8 +40,8 @@ IdentityFile paths noted.
 
 ### MobaXterm import
 
-In MobaXterm: right-click **User sessions → Export** to produce a
-`.mxtsessions` file, then load it in **Settings → Import →
+In MobaXterm: right-click **User sessions > Export** to produce a
+`.mxtsessions` file, then load it in **Settings > Import >
 MobaXterm**. SSH sessions become connections; the bookmark folder
 tree (`SubRep` paths) is rebuilt, reusing existing folders on
 re-import. Host, port and username are read; RDP / telnet / VNC
@@ -57,7 +57,7 @@ first:
 reg export "HKCU\Software\SimonTatham\PuTTY\Sessions" putty-sessions.reg
 ```
 
-then load the `.reg` file in **Settings → Import → PuTTY / KiTTY**.
+then load the `.reg` file in **Settings > Import > PuTTY / KiTTY**.
 Only `Protocol=ssh` sessions import (serial / telnet are skipped);
 `user@host` in the HostName box is split into username + hostname.
 KiTTY registry exports parse identically. UTF-16 `.reg` files (the
@@ -67,7 +67,7 @@ nothing is lost in the move.
 ### SuperPuTTY import
 
 SuperPuTTY keeps its sessions in a `Sessions.xml` file (usually
-`%APPDATA%\SuperPuTTY\Sessions.xml`). Load it in **Settings → Import →
+`%APPDATA%\SuperPuTTY\Sessions.xml`). Load it in **Settings > Import >
 SuperPuTTY**. SSH sessions become connections and the SessionId folder
 tree is rebuilt; RDP / telnet / other protocols are counted and skipped.
 SuperPuTTY stores no passwords, so attach credentials afterwards.
@@ -75,7 +75,7 @@ SuperPuTTY stores no passwords, so attach credentials afterwards.
 ### kafka-tool import
 
 The kafka-tool Kafka GUI keeps its cluster profiles in
-`~/.config/kafka-tool/profiles.json`. Load it in **Settings → Import →
+`~/.config/kafka-tool/profiles.json`. Load it in **Settings > Import >
 kafka-tool**. Every profile becomes a connection with [Kafka](Sessions-and-Transfer#kafka)
 enabled, in a `kafka-tool` folder: the SSH host (with its proxy jump) and
 the bootstrap as that host sees it when the profile used a tunnel, else the
@@ -91,14 +91,14 @@ credential afterwards - the import lists which connections need one.
   - Optionally credentials referenced by the included connections,
     with secrets wrapped under a user-provided passphrase
     (argon2id + XChaCha20-Poly1305 - same crypto as the vault)
-- **Copy** to clipboard or **Save as…** native dialog.
+- **Copy** to clipboard or **Save as...** native dialog.
 - Empty selection = export everything.
 
-Single-connection export shortcut: **Right-click connection →
-Export…** opens the same modal pre-loaded with just that connection
+Single-connection export shortcut: **Right-click connection >
+Export...** opens the same modal pre-loaded with just that connection
 (no credentials included).
 
-**Folder export shortcut**: **Right-click folder → Export folder…**
+**Folder export shortcut**: **Right-click folder > Export folder...**
 bundles every connection under that folder, recursively. The
 archive's internal folder structure is preserved.
 
@@ -125,8 +125,8 @@ Three ways to load an archive:
 - **Paste** - drop TOML or JSON straight into the textarea (format
   is auto-detected).
 - **Fetch** - pull from a URL (e.g. a sibling catalog's
-  `/api/bundle?ids=…`).
-- **Load file…** - native open dialog. Refuses files larger than
+  `/api/bundle?ids=...`).
+- **Load file...** - native open dialog. Refuses files larger than
   32 MiB to keep stray binary picks from freezing the renderer.
   The chosen path is shown under the textarea so you can verify
   before applying.
@@ -146,7 +146,7 @@ Options:
 - **Apply** - writes the changes; the connection / credential
   trees reload after.
 
-Internal: the importer maintains OLD→NEW id maps for folders,
+Internal: the importer maintains OLD->NEW id maps for folders,
 credentials, and `auth_ref` references. Folders are topologically
 sorted so parents land before children. Missing parents fall back
 to root with a warning.
@@ -154,340 +154,183 @@ to root with a warning.
 <a id="settings"></a>
 ## Settings
 
-Side-nav with grouped panels (last-opened section persists as
-`settings_active_section`). A switch, tick box or choice takes effect
-on the click. Text fields (addresses, ports, paths, server settings)
-wait for **Save**, which is greyed out until something changed, with
-**Discard** and an "Unsaved changes" marker next to it. A network
-profile with unsaved changes asks Save / Discard / Stay before another
-profile opens.
+The side-nav groups the panels as the app does: **General**, **Terminal**, **Connections**, **Security**, **Data**, **Integrations** and **Diagnostics**; the headings below are `Group > Section`. The last-opened section persists as `settings_active_section`, and every section can be found by name in the command palette (`>`). A switch, tick box or choice takes effect on the click. Text fields (addresses, ports, paths, server settings) wait for **Save**, which is greyed out until something changed, with **Discard** and an "Unsaved changes" marker next to it. A network profile with unsaved changes asks Save / Discard / Stay before another profile opens.
 
-### Appearance → Appearance
+### General > Appearance
 
-- **UI theme** - Mocha / Latte / High contrast.
-  - *Mocha (default dark)* - Catppuccin Mocha. Same theme as
-    earlier releases, now routed through CSS variables so the
-    palette swap below is a one-class flip on `<html>`.
-  - *Latte (light)* - Catppuccin Latte. Light background, dark
-    text. Useful in bright rooms / projector demos. Repaints
-    every panel, not just the readability-sensitive bits - the
-    refactor that landed in this release reaches every Svelte
-    component.
-  - *High contrast (dark)* - Mocha with the muted text steps
-    and borders pushed up for direct-sun readability on a laptop
-    outdoors. Doesn't repaint the whole palette; just lifts the
-    too-dim bits.
-- **Density** - Compact / Comfortable / Cozy. Drives the row padding
-  on the connection / credential trees. Compact is the default;
-  Cozy works well on a 4K monitor.
-- **UI font size (px)** - scales the whole app's rem-based sizes
-  (tree, panels, modals). 11-18, default 13. Terminal has its own
-  font size knob.
-- **Compact title bar (experimental)** - desktop, off by default,
-  applies after a restart. Drops the system title bar: the tab bar
-  (and a detached window's top bar) takes its place, so terminals get
-  the extra row. Drag the empty part of the bar to move the window,
-  double-click it to maximise. Windows and Linux get minimise /
-  maximise / close buttons at the right end; macOS keeps its traffic
-  lights. The log tail window keeps the system frame.
-- **Show session uptime in tab bar** - opt-in. Small "5m" / "2h" /
-  "1d3h" indicator next to each connected tab's label showing how
-  long the session has been up. Refreshes every 30 s.
+- **UI theme** - Mocha / Latte / High contrast. Applies to the app itself; terminal colours are set under Terminal.
+  - *Mocha (default dark)* - Catppuccin Mocha.
+  - *Latte (light)* - Catppuccin Latte. Light background, dark text, for bright rooms and projector demos.
+  - *High contrast (dark)* - Mocha with the muted text and borders lifted, for reading in direct sunlight.
+- **Density** - Compact / Comfortable / Cozy. Drives the row padding on the connection and credential trees. Compact is the default; Cozy works well on a 4K monitor.
+- **UI font size (px)** - the size of the main text: tree rows, menus, descriptions, fields. Field labels, badges and secondary columns (a host next to its name) are a step smaller, titles a step larger, and no text goes under 10px; fields and buttons grow with it. 11-18, default 13. The terminal has its own font size.
+- **Compact title bar (experimental)** - desktop, off by default, applies after a restart. Drops the system title bar: the tab bar (and a detached window's top bar) takes its place, so terminals get the extra row. Drag the empty part of the bar to move the window, double-click it to maximise. Windows and Linux get minimise / maximise / close buttons at the right end; macOS keeps its traffic lights. The log tail window keeps the system frame.
+- **Show session uptime in tab bar** - opt-in. A small "5m" / "2h" timer next to each connected tab's name.
+- **Show server status for the focused session** - load, memory, disk and users of the focused session's host in the status bar, every 10 s, from a read-only probe on the host.
+- **Warn about failed systemd units** - a red "N failed" next to the server status. Single units can be ignored per host in System status > Services.
 
-### Appearance → Connection tree
+### General > Connection tree
 
-- **Jump host marks** - Off / Bastions only (default) / Bastions and
-  routed connections. See *Jump host marks* in section 3.
-- **Color tag as row background** - opt-in. In addition to the
-  3px left strip, tints the whole row with the connection /
-  folder's colour tag (~14 % opacity, brighter on hover /
-  selection).
-- **Emphasise active session row** - opt-in. The tree row matching
-  the currently focused terminal pane gets a bright cyan inset on
-  the right edge so it stands out from other live (but not focused)
-  connections.
+- **Jump host marks** - Off / Bastions only (default) / Bastions and routed connections. See *Jump host marks* in section 3.
+- **Color tag as row background** - opt-in. In addition to the 3px left strip, tints the whole row with the connection or folder's colour tag.
+- **Emphasise active session row** - opt-in. The tree row of the focused terminal tab gets a brighter highlight, so it stands out from other live connections.
 
-### Appearance → Connection
+### General > Window & startup
 
-- **Connect timeout (seconds)** - applies to both TCP dial and SSH
-  handshake on every hop, and to opening a channel through a bastion.
-  Default 20s; raise for slow / unreliable links, lower to fail fast.
-  Saved as `connect_timeout_seconds`.
-- **Auto-reconnect** - number of attempts (default 5) and the longest
-  wait between them (default 16 s); the wait doubles from 1 s.
-- **Connect all** - handshakes at once (default 4, at most 10), pause
-  between starts (default 150 ms, at least 50) and the host count above
-  which it asks first (default 5). The limits exist because every
-  handshake in progress counts against a bastion's sshd `MaxStartups`
-  (default 10); past it new ones are dropped as "handshake failed:
-  EOF".
-- **Shared bastion** - how long the shared connection to a jump host
-  stays open after the last session through it closes (default 10 s,
-  0 closes it at once).
-- **In-app local shell** - which shell the top-bar **Local
-  shell** button opens on plain click. Auto + per-platform list
-  (Windows: WSL / PowerShell / cmd; macOS: zsh / bash; Linux:
-  bash / zsh / sh). The dropdown chevron next to the button
-  still lets you launch any of the others one-off, and contains
-  a "Default for plain click" selector that mirrors this
-  setting. The button label updates to show the current default
-  (e.g. `Local: WSL`). Saved as `local_shell_kind`.
-- **Start in directory** - where a local shell opens. Empty means your
-  home directory, which is what every other terminal on the system
-  does. A saved local-shell connection can override it with its own
-  directory, in the connection editor. For **WSL** this takes a Linux
-  path (`/srv/app`); a Windows path works too and is mapped to
-  `/mnt/...` the way WSL always does. Saved as `local_shell_dir`.
-- **File manager integration** - adds **Open in ssh-tool** to the
-  right-click menu on directories: Windows Explorer (folder and
-  folder background), KDE Dolphin, and the GNOME Nautilus Scripts
-  submenu. Picking it opens the default local shell (setting above)
-  as a tab already cd'd into that directory - like "Open in
-  Terminal", but inside the window that holds your SSH sessions.
-  Per-user registration, no admin rights; the same card removes it.
-  Not available on macOS yet. Under the hood it launches
-  `ssh-tool --open-dir <path>`, which also works from scripts.
-- **External terminal** - three radio cards (Windows Terminal /
-  PowerShell / Command Prompt). Drives both the **Native
-  terminal** top-bar button and the **Open in external terminal**
-  connection right-click action. Only matters on Windows;
-  macOS opens Terminal.app; Linux picks `$TERMINAL` first then a
-  fallback list. Saved as `external_terminal_kind`.
-- **Window → Minimise to tray** - when on, clicking the minimise
-  button hides the window into the system tray instead of
-  dropping it to the taskbar. Saved as `minimize_to_tray`.
-- **Window → Close to tray** - when on, clicking the close (×)
-  button hides the window into the tray instead of quitting.
-  Saved as `close_to_tray`. With this on you have to use **Quit**
-  from the tray menu (right-click) to actually exit. SSH sessions
-  and port forwards keep running while hidden. If a session is
-  alive and you click × *without* close-to-tray on, you'll get a
-  warn-before-quit confirm prompting you to disconnect.
-- **Tray icon** - a click shows or hides the window. The right-click
-  menu has **Show window**; **VPN profiles** and **Tunnels**, each
-  ticked while it runs, where a click starts or stops it without
-  opening the window (a failure comes back as a notification);
-  **Favorites** and **Recent** (the last 10 connected, favorites left
-  out - the same lists as Quick access above the tree), where a click
-  opens the window and connects like a double-click in the tree;
-  **Lock vault**; and **Quit**, which asks
-  first when sessions are open, the same as closing the window. Empty
-  submenus are left out.
-- **Startup → Reopen last session** - **Ask** (default) offers to
-  reconnect the tabs that were open at the last quit once the vault
-  unlocks, **Always** does it without asking, **Never** starts empty
-  (the last session is still remembered). SSH connections, inventory
-  hosts and local shells come back with their titles, tab groups and
-  split panes; quick connects and VNC consoles do not. A pane that
-  cannot reconnect is dropped and its split closed.
+- **Minimise to tray** - the minimise button hides the window into the system tray instead of dropping it to the taskbar. Saved as `minimize_to_tray`.
+- **Close to tray** - the close button hides the window into the tray instead of quitting; use **Quit** from the tray menu to exit. Saved as `close_to_tray`. SSH sessions and port forwards keep running while hidden. Without it, closing the window with a session alive asks first. Tray options do not apply on macOS (minimising goes to the Dock, and the menu-bar icon offers Show window / Quit). On Linux the tray icon needs StatusNotifier support; stock GNOME needs the AppIndicator extension, and without a visible tray icon close-to-tray makes the window hard to get back.
+- **Tray icon** - a click shows or hides the window. The right-click menu has **Show window**; **VPN profiles** and **Tunnels**, each ticked while it runs, where a click starts or stops it without opening the window (a failure comes back as a notification); **Favorites** and **Recent** (the last 10 connected, favorites left out - the same lists as Quick access above the tree), where a click opens the window and connects like a double-click in the tree; **Lock vault**; and **Quit**, which asks first when sessions are open. Empty submenus are left out.
+- **Startup: Reopen last session** - **Ask** (default) offers to reconnect the tabs that were open at the last quit once the vault unlocks, **Always** does it without asking, **Never** starts empty (the last session is still remembered). SSH connections, inventory hosts and local shells come back with their titles, tab groups and split panes; quick connects and VNC consoles do not. A pane that cannot reconnect is dropped and its split closed.
 
-### Appearance → Terminal
+### General > Updates
 
-- **Copy / paste mode** - Windows / Linux / Mac model.
-- **Font size** - current size + Ctrl+wheel zoom hint.
-- **Font family** - CSS font-family stack. Defaults to
-  `ui-monospace, 'JetBrains Mono', Menlo, monospace`. Clear to reset.
-- **Scrollback (lines)** - how many lines xterm keeps per session.
-  Default 5000, range 500..100000. New sessions get the limit
-  immediately; existing terminals adopt the option but don't grow
-  their buffer retroactively.
-- **Theme** - pick from the built-in list. Live preview.
-- **Auto-close tab on clean exit** - toggle. When enabled, a tab
-  whose shell exits cleanly (Ctrl+D or `exit 0`) auto-closes and
-  removes the session. Non-zero exits and network drops still leave
-  the tab around so you can read the reason.
+- **Check for updates** - on by default. The app asks GitHub Releases 5 s after launch and then every 6 hours, falling back to sshtool.app when GitHub is unreachable; a new release shows as a green pill in the status bar. Off means the pill never appears and no request leaves the app. No telemetry: the request is a plain GET.
+- **Channel** - **Stable** (releases only, the default) or **Release candidates** (also the `vX.Y.Z-rcN` test builds of the next release; leaving the channel keeps a candidate until the next release overtakes it).
+- **Install update** - **Check now**; when a newer build exists, the release notes open with a download and **Restart and install**. The status-bar pill opens the same dialog.
 
-### Appearance → Browser launcher
+### Terminal > Terminal
 
-- **Browser path** - used by SOCKS5 forwards' "Open URL…" action.
-  Detected engines: Chromium / Firefox families.
-- The launcher always uses a temporary profile; your main browser's
-  cookies / history stay untouched.
+- **Font size** - the current size and a reset to 13; Ctrl+wheel (a two-finger pinch on touch screens) zooms inside any terminal.
+- **Font family** - a CSS font-family stack. Defaults to `ui-monospace, 'JetBrains Mono', Menlo, monospace`. Clear to reset.
+- **Color scheme** - pick from the built-in list, with a live preview.
+- **GPU rendering (WebGL)** - draws the terminal on the graphics card. Off by default: on some GPUs it garbles text. Applies to newly opened tabs. On Android terminal tabs always use canvas; the setting still applies to recording playback there.
+- **Copy / paste** - Windows / Linux / macOS model, picked from your OS on first launch. *Windows*: Ctrl+Shift+C / Ctrl+Shift+V, right-click copies a selection or pastes, Ctrl+C copies and clears a selection (with none it is SIGINT). *Linux*: copy on select, Ctrl+Shift+C/V or middle-click, right-click pastes, Ctrl+C is always SIGINT. *macOS*: Cmd+C / Cmd+V, right-click pastes.
+- **Scrollback (lines)** - lines kept per tab. Default 5000, range 500..100000. New sessions get the limit at once; open terminals adopt it but do not grow their buffer retroactively. After a detach, redock or reload only the last ~8000 lines come back.
+- **Release background scrollback (s)** - frees a hidden tab's scrollback after this many seconds to save memory; it comes back when you return to the tab. 0 = at once, -1 = never.
+- **Auto-close tab on clean exit** - a tab whose shell exits cleanly (`exit 0`, Ctrl+D) closes. Errors and dropped connections stay open so you can read the reason.
+- **Show when each command was run** - the time at the right edge of each command line. Always recorded, so it also shows commands run before you turned it on.
+- **Copy button on command output** - point at the right side of a command's output and a Copy button copies the command and everything it printed. Ctrl+Shift+click selects a command and its output with this option off too.
 
-### Appearance → Snippets
+### Terminal > Shells
 
-CRUD for the command snippet library (see [Snippets](Sessions-and-Transfer#snippets)).
-Two-column layout - list on the left, editor on the right. Tags
-input is comma-separated.
+- **In-app local shell** - which shell the top-bar **Local shell** button (labelled `Local: <shell>`) opens on a plain click. **Auto** lets the app pick: on Windows WSL when present, then PowerShell, then cmd; elsewhere `$SHELL`. The chevron next to the button opens any of the others one-off and has a "Default for plain click" selector that mirrors this setting. Saved as `local_shell_kind`.
+- **Start in directory** - where a local shell opens. Empty means your home directory. A saved local-shell connection can override it in the connection editor. For **WSL** this takes a Linux path (`/srv/app`); a Windows path works too and is mapped to `/mnt/...`. Saved as `local_shell_dir`.
+- **External terminal** - four cards on Windows: **Windows Terminal** (falls back to PowerShell when `wt` is not installed), **PowerShell**, **Command Prompt** and **WSL (default distro)** (runs `ssh` inside WSL, with its OpenSSH client, `~/.ssh/config` and `known_hosts`). It drives **External OS terminal** in the local shell menu (a fresh shell, nothing attached) and **Open in external terminal** on a connection's right-click (runs `ssh user@host` with the resolved port and jump chain). macOS always uses Terminal.app; Linux uses `$TERMINAL` when set, else the first of `x-terminal-emulator`, gnome-terminal, konsole, xfce4-terminal, alacritty, kitty, foot, xterm. Saved as `external_terminal_kind`.
 
-### Appearance → Workspaces
+### Terminal > Snippets
 
-CRUD for workspace bundles (see [Workspaces](Sessions-and-Transfer#workspaces)). Save
-the current tab set as a new workspace, overwrite an existing one,
-or open / delete. The same actions are available in the status
-bar's Workspaces popover for quicker access.
+Add, edit and delete command snippets (see [Snippets](Sessions-and-Transfer#snippets)). List on the left, editor on the right; tags are comma-separated.
 
-### Security → Vault
+### Terminal > Workspaces
 
-- **Auto-lock after idle (minutes)** - 0 = off (default). Mouse
-  movement / key press / scroll resets the idle timer; on timeout
-  the credential tree gets re-protected (vault re-locked) while
-  open SSH sessions + port forwards keep running. After a lock the
-  next VaultGate prompt asks for the master passphrase even when
-  the auto-unlock sidecar is present - sidecar bypass is suppressed
-  until you unlock explicitly, otherwise the lock would be
-  invisible.
+Save the current tab set as a new workspace, overwrite one, open or delete (see [Workspaces](Sessions-and-Transfer#workspaces)). The status bar's Workspaces popover does the same.
 
-### Security → Backup & restore
+### Terminal > Session recording
 
-The vault, the SQLite store, and all settings are bundled into a
-single encrypted file sealed with your vault master passphrase
-(Argon2id 64 MiB / XChaCha20-Poly1305). Backups land in
-`<DataDir>/backups/`. The SQLite snapshot is taken via
-`VACUUM INTO`, so it's consistent even mid-write.
+Right-click a tab (or use the command palette) to record a session's terminal output to an asciicast v2 `.cast` file, replayable with asciinema or any web player. Only output is written, never keystrokes, so typed passwords do not land in the file; what the session prints does, in plaintext, and the file is not encrypted.
 
-- **Automatic daily backup** - when on, a background scheduler
-  takes a backup at app start and then once every 24h. It needs
-  the auto-unlock sidecar to recover the passphrase without
-  prompting; if the vault is locked and no sidecar is set up, the
-  run is silently skipped.
-- **Keep last N** - auto-backups (`ssh-tool-auto-*`) and
-  pre-restore safety snapshots (`pre-restore-*` directories,
-  written before every restore) are pruned to the same N (default
-  7). Manual backups (`ssh-tool-backup-*`) are never auto-deleted.
+- **Recordings folder** - **Browse recordings...** lists and plays them; **Change folder...**, **Reset to default** and **Open folder**.
+- **Ask before starting a recording** - a confirmation, so a misclick does not quietly start writing the session to disk.
+
+### Connections > Connection
+
+- **Connect timeout** - seconds, default 20. Applies to the TCP dial and SSH handshake on every hop, and to opening a channel through a bastion. Raise for slow links, lower to fail fast. Saved as `connect_timeout_seconds`.
+- **Auto-reconnect** - for sessions with auto-reconnect on: **Attempts** (default 5) and **Longest wait between attempts** (default 16 s); the wait doubles from 1 s.
+- **Connect all** - opening a folder or a multi-selection: **Handshakes at once** (default 4, at most 10), **Pause between starts** (default 150 ms, at least 50) and **Ask before connecting more than** (default 5 hosts). Every handshake in progress counts against a bastion's sshd `MaxStartups` (default 10); past it new ones are dropped as "handshake failed: EOF".
+- **Shared bastion** - **Keep open after last session**: how long the shared connection to a jump host stays open after the last session through it closes (default 10 s, 0 closes it at once).
+
+### Connections > Network profiles
+
+VPN profiles: WireGuard built in, NetBird, Tailscale, OpenConnect, OpenVPN and Check Point through plugins, and each profile's app proxy. See [Network profiles](Networking-and-Tunnels#network-profiles).
+
+### Connections > Liveness probe
+
+Reachability dots on connection rows in open folders; see *Liveness probe* in section 3. **Enable liveness probe**, **Keep the WireGuard tunnel warm while probing** (off: the probe rides an open tunnel but does not hold it up), **Also probe dynamic inventory hosts** (running entries only) and **Re-probe every** N seconds (at least 10).
+
+### Connections > Browser launcher
+
+- **Browser path** - used by a SOCKS5 forward's **Open URL...** action. Detected engines: Chromium and Firefox families.
+- The launcher always uses a temporary profile; your main browser's cookies and history stay untouched.
+
+### Security > Vault
+
+- **Auto-lock after idle (minutes)** - 0 = never (default). Mouse movement, key presses and scrolling reset the timer. On timeout the vault locks while open SSH sessions and port forwards keep running. After a lock the next unlock asks for the master passphrase even when the auto-unlock sidecar is there, until you unlock explicitly - otherwise the lock would be invisible.
+- **Unlock vault** / **Lock now** - Lock now forgets the in-memory key and the auto-unlock sidecar, so the next launch asks for the passphrase too.
+- **Change master passphrase** - current, new and confirm. Re-encrypts every secret with a key from the new passphrase and refreshes the auto-unlock sidecar. Existing backups still need the old passphrase: make a fresh backup right after.
+- Where the platform keeps the auto-unlock sidecar in the older format (its key can fall back to the hostname), a warning says so; Lock now removes the sidecar.
+
+### Security > External secrets
+
+KeePass databases, Bitwarden / Vaultwarden and Infisical, one tab each: where credentials can read their secrets from instead of the vault. See [Credentials](Connections-and-Credentials#credentials).
+
+### Security > Audit log
+
+A local, append-only record of sensitive operations: vault unlock / lock / passphrase change, backup create / restore, SSH connect / disconnect, database writes, LLM (MCP) actions when their logging is on. It lives in `audit.db` next to the rest of your data and normally stays on this machine: backups and sync leave it out. Only if `audit.db` cannot be opened do events go to `store.db`, which backups and sync include. Audit rows a restored older backup brings back in `store.db` move into `audit.db` on the next start.
+
+- **Insights** - for 7 / 30 / 90 days or all: events, SSH connects, time connected, average and longest session, activity by hour, top hosts, top actions, LLM actions, and failures and denials. Clicking an item filters the list below.
+- The event list: **Filter**, **Limit**, sort by time or action, expand a row's details, **Export CSV**.
+- **Retention** - **Delete events older than (days)** and **Purge**.
+
+### Data > Backup & restore
+
+The vault, the SQLite store, and all settings are bundled into a single encrypted file sealed with your vault master passphrase (Argon2id 64 MiB / XChaCha20-Poly1305). Backups land in `<DataDir>/backups/`. The SQLite snapshot is taken via `VACUUM INTO`, so it's consistent even mid-write.
+
+- **Automatic daily backup** - when on, a background scheduler takes a backup at app start and then once every 24h. It needs the auto-unlock sidecar to recover the passphrase without prompting; if the vault is locked and no sidecar is set up, the run is silently skipped.
+- **Keep last N** - auto-backups (`ssh-tool-auto-*`) and pre-restore safety snapshots (`pre-restore-*` directories, written before every restore) are pruned to the same N (default 7). Manual backups (`ssh-tool-backup-*`) are never auto-deleted.
 - **Create backup now** - manual snapshot button.
-- **Restore** - decrypts the chosen backup, verifies its embedded
-  SHA-256 checksums, snapshots the current store + vault to
-  `backups/pre-restore-<ts>/` as a safety undo, then **stages**
-  the new files in `<DataDir>/pending-restore/`. The actual swap
-  runs at the next app start, before SQLite reopens the store -
-  in-process Windows file handles otherwise reject the overwrite.
-  Quit and reopen the app to complete the restore. The auto-unlock
-  sidecar is invalidated by the swap.
+- **Restore** - decrypts the chosen backup, verifies its embedded SHA-256 checksums, snapshots the current store + vault to `backups/pre-restore-<ts>/` as a safety undo, then **stages** the new files in `<DataDir>/pending-restore/`. The actual swap runs at the next app start, before SQLite reopens the store - in-process Windows file handles otherwise reject the overwrite. Quit and reopen the app to complete the restore. The auto-unlock sidecar is invalidated by the swap.
 - **Delete** - removes a backup file from the list.
 
-The backups directory is intentionally next to the live data so
-crash-recovery doesn't depend on external storage. For off-site
-safety, copy the `.sshtool-backup` files elsewhere - they are fully
-self-contained and verified by the passphrase + checksums on
-restore.
+The backups directory is intentionally next to the live data so crash-recovery doesn't depend on external storage. For off-site safety, copy the `.sshtool-backup` files elsewhere - they are fully self-contained and verified by the passphrase + checksums on restore.
 
-### Security → Sync
+### Data > Sync
 
-Personal multi-machine sync. The whole profile travels: connections,
-folders, credentials, the vault, custom icons, settings, snippets,
-workspaces. Pick a **Transport** at the top of the section, set the
-**sync passphrase** once (it applies to every backend), then use
-**Status**, **Manual sync**, and **Automatic** below.
+Personal multi-machine sync. The whole profile travels: connections, folders, credentials, the vault, custom icons, settings, snippets, workspaces. Pick a **Transport** at the top of the section, set the **sync passphrase** once (it applies to every backend), then use **Status**, **Manual sync**, and **Automatic** below.
 
-**Transports.** Five backends, all interchangeable - the snapshot and
-the push/pull logic are identical, only where it lands differs:
+**Transports.** Five backends, all interchangeable - the snapshot and the push/pull logic are identical, only where it lands differs:
 
-- **WebDAV** - any server you control (Nextcloud, Apache mod_dav,
-  `rclone serve webdav`, ...). URL, username, password. HTTPS required
-  (plain http only for localhost).
-- **SSH / SFTP** - a directory on any SSH server; auth reuses a vault
-  credential or a key/password you type in.
-- **Dropbox**, **OneDrive**, **Google Drive** - your own cloud
-  account. See [Cloud sync](#cloud-sync) below.
+- **WebDAV** - any server you control (Nextcloud, Apache mod_dav, `rclone serve webdav`, ...). URL, username, password. HTTPS required (plain http only for localhost).
+- **SSH / SFTP** - a directory on any SSH server; auth reuses a vault credential or a key/password you type in.
+- **Dropbox**, **OneDrive**, **Google Drive** - your own cloud account. See [Cloud sync](#cloud-sync) below.
 
-**Encrypted before upload.** The snapshot is the same sealed envelope
-backups use (argon2id + XChaCha20-Poly1305), locked with a **sync
-passphrase** independent of the vault passphrase. The remote only ever
-stores ciphertext plus a tiny meta file with a version counter - a
-compromised host learns nothing.
+**Encrypted before upload.** The snapshot is the same sealed envelope backups use (argon2id + XChaCha20-Poly1305), locked with a **sync passphrase** independent of the vault passphrase. The remote only ever stores ciphertext plus a tiny meta file with a version counter - a compromised host learns nothing.
 
-**Sync passphrase - one place.** The passphrase seals the snapshot on
-whichever backend is active, so it is a single field at the top of the
-section, not per-backend. It lives in this machine's vault (sync needs
-an unlocked vault). Use the same one on every machine. Changing an
-existing passphrase asks for confirmation: it invalidates pulls of any
-snapshot sealed with the old value until you push a fresh one over it.
+**Sync passphrase - one place.** The passphrase seals the snapshot on whichever backend is active, so it is a single field at the top of the section, not per-backend. It lives in this machine's vault (sync needs an unlocked vault). Use the same one on every machine. Changing an existing passphrase asks for confirmation: it invalidates pulls of any snapshot sealed with the old value until you push a fresh one over it.
 
-**Manual sync.** **Push** sends this machine's profile to the server.
-**Pull** replaces this machine's profile with the server's - applied
-**live, with no restart**: the connections appear immediately and
-open SSH sessions stay up. (If the machines use different *vault*
-passphrases, the connections still apply live and only the secrets
-ask for one restart - never a passphrase prompt.) A version counter
-keeps it safe: Push is refused when the server has changes this
-machine hasn't pulled; **Force push** overwrites it deliberately.
+**Manual sync.** **Push** sends this machine's profile to the server. **Pull** replaces this machine's profile with the server's - applied **live, with no restart**: the connections appear immediately and open SSH sessions stay up. (If the machines use different *vault* passphrases, the connections still apply live and only the secrets ask for one restart - never a passphrase prompt.) A version counter keeps it safe: Push is refused when the server has changes this machine hasn't pulled; **Force push** overwrites it deliberately.
 
 **Automatic** (opt-in):
 
-- **Auto sync** pushes your changes ~90 seconds after you stop
-  editing (and on quit), and checks the server for newer versions
-  every N minutes (default 5). When another machine pushed a newer
-  version, a status-bar pill and a toast offer a one-tap pull.
-  Auto-push is skipped while the server is ahead - conflicts are
-  yours to resolve.
-- **Apply incoming changes automatically** pulls newer versions in
-  the background instead of just notifying - but only when this
-  machine has no unsaved changes *and* you aren't mid-edit (no text
-  field focused, no dialog open). Otherwise it waits for an idle
-  moment or leaves the notification, so a pull never rearranges the
-  tree out from under you.
+- **Auto sync** pushes your changes ~90 seconds after you stop editing (and on quit), and checks the server for newer versions every N minutes (default 5). When another machine pushed a newer version, a status-bar pill and a toast offer a one-tap pull. Auto-push is skipped while the server is ahead - conflicts are yours to resolve.
+- **Apply incoming changes automatically** pulls newer versions in the background instead of just notifying - but only when this machine has no unsaved changes *and* you aren't mid-edit (no text field focused, no dialog open). Otherwise it waits for an idle moment or leaves the notification, so a pull never rearranges the tree out from under you.
 
-**New machine setup**: fill in the transport, hit Pull (applies live),
-and if prompted, unlock once with the vault passphrase from the source
-machine. Push and pull are recorded in the audit log.
+**New machine setup**: fill in the transport, hit Pull (applies live), and if prompted, unlock once with the vault passphrase from the source machine. Push and pull are recorded in the audit log.
 
 <a id="cloud-sync"></a>
 
 #### Cloud sync (Dropbox, OneDrive, Google Drive)
 
-Sync to your own consumer cloud account instead of a server. Sign-in
-is OAuth with PKCE and a loopback redirect: you click **Connect**, a
-browser tab opens, you authorize, and a refresh token is stored in
-this machine's vault. As with every backend the provider only ever
-holds the sealed snapshot - it never sees your connections or secrets.
+Sync to your own consumer cloud account instead of a server. Sign-in is OAuth with PKCE and a loopback redirect: you click **Connect**, a browser tab opens, you authorize, and a refresh token is stored in this machine's vault. As with every backend the provider only ever holds the sealed snapshot - it never sees your connections or secrets.
 
-You supply your **own app credentials** (a one-time setup per
-provider), so the sync runs entirely through your own cloud account -
-there is no shared ssh-tool app and no shared rate limit. Each panel
-shows the exact **redirect URI** to register, with a Copy button.
+You supply your **own app credentials** (a one-time setup per provider), so the sync runs entirely through your own cloud account - there is no shared ssh-tool app and no shared rate limit. Each panel shows the exact **redirect URI** to register, with a Copy button.
 
-- **Dropbox.** In the [Dropbox App Console](https://www.dropbox.com/developers/apps),
-  create an app with **Scoped access** and **App folder** access.
-  Under Permissions enable `files.content.read` and
-  `files.content.write` (then Submit). Under Settings - OAuth 2, keep
-  **Allow public clients (PKCE)** on and add the redirect URI the
-  panel shows. Paste the **App key**. The sync folder inside the app
-  folder is configurable.
-- **OneDrive.** In the Azure Portal (Entra ID) register an app,
-  add a **Mobile and desktop applications** platform with the redirect
-  URI the panel shows, and grant the `Files.ReadWrite.AppFolder` +
-  `offline_access` delegated permissions. Paste the **Application
-  (client) ID**. Pick an **account type** - personal (`/consumers`),
-  work / school (`/organizations`), or either (`/common`) - to match
-  your account and the app's "Supported account types". A business-only
-  OneDrive works with the work / school option.
-  > OneDrive is not yet verified against a live account. It shares the
-  > tested Dropbox / Google sign-in and transport plumbing, but treat
-  > it as beta.
-- **Google Drive.** In the Google Cloud Console create an OAuth client
-  of type **Desktop app**, and add the `drive.appdata` scope on the
-  OAuth consent screen. Paste the **client ID** and **client secret**.
-  Google requires a secret even for a Desktop app - it is not truly
-  confidential for an installed app, but is kept in this machine's
-  vault. Google accepts any loopback port, so no redirect URI needs
-  registering.
+- **Dropbox.** In the [Dropbox App Console](https://www.dropbox.com/developers/apps), create an app with **Scoped access** and **App folder** access. Under Permissions enable `files.content.read` and `files.content.write` (then Submit). Under Settings - OAuth 2, keep **Allow public clients (PKCE)** on and add the redirect URI the panel shows. Paste the **App key**. The sync folder inside the app folder is configurable.
+- **OneDrive.** In the Azure Portal (Entra ID) register an app, add a **Mobile and desktop applications** platform with the redirect URI the panel shows, and grant the `Files.ReadWrite.AppFolder` + `offline_access` delegated permissions. Paste the **Application (client) ID**. Pick an **account type** - personal (`/consumers`), work / school (`/organizations`), or either (`/common`) - to match your account and the app's "Supported account types". A business-only OneDrive works with the work / school option.
+  > OneDrive is not yet verified against a live account. It shares the tested Dropbox / Google sign-in and transport plumbing, but treat it as beta.
+- **Google Drive.** In the Google Cloud Console create an OAuth client of type **Desktop app**, and add the `drive.appdata` scope on the OAuth consent screen. Paste the **client ID** and **client secret**. Google requires a secret even for a Desktop app - it is not truly confidential for an installed app, but is kept in this machine's vault. Google accepts any loopback port, so no redirect URI needs registering.
 
-Each backend tracks its own version counter, so switching backends
-never triggers a false "this machine is ahead". To connect a fresh
-machine to the same cloud account, register the same app credentials
-there and Connect; the first Pull brings the profile down.
+Each backend tracks its own version counter, so switching backends never triggers a false "this machine is ahead". To connect a fresh machine to the same cloud account, register the same app credentials there and Connect; the first Pull brings the profile down.
 
-### Import / Export → ssh_config
+### Data > Import, Data > Export connections
 
 See [Import / Export](#import-export).
 
-### Import / Export → Devolutions RDM
+### Integrations > LLM (MCP) access, Integrations > Session sharing
 
-See above.
+See [Share a session with an LLM (MCP)](Networking-and-Tunnels#llm-mcp) and *Share a session to a web browser* in section 7.
 
-### Import / Export → Import archive
+### Integrations > Desktop integration
 
-See above.
+Per-user, no administrator rights.
 
-### Import / Export → Export connections
+- **Install to ...** - when ssh-tool runs from somewhere it is not installed (a download folder), copies it to the per-user install location and creates the Start menu / applications menu entry; it stays updatable from inside the app. **Replace the installed copy** when another copy is installed; **Don't offer this at startup**; **Remove desktop integration** deletes the entry, icon and copy (connections, credentials and settings are not touched).
+- **File manager** - adds **Open in ssh-tool** to the right-click menu on directories: Windows Explorer (folder and folder background), KDE Dolphin and the GNOME Nautilus Scripts submenu. It opens the default local shell as a tab already in that directory. Not on macOS yet. It runs `ssh-tool --open-dir <path>`, which also works from scripts.
+- **Links** - binds `ssh-tool://` links to this app, so "Open in ssh-tool" buttons on a web page or in another tool launch it.
+- A registration that points at a different copy of ssh-tool than the one running is flagged, with a button to re-register it here.
 
-See above.
+### Diagnostics > Logs, Diagnostics > About
 
-### Diagnostics → Logs
-
-In-app live tail of backend log output. Buffer keeps the last 2000
-lines. See [Logs](#logs).
+**Logs** is a live tail of backend log lines (the last 2000); the persistent `app.log` rotates at 5 MiB and keeps the last 3. See [Logs](#logs). **About** shows the version, commit, schema, platform, installed plugins, data and log locations and the bundled components.
 
 <a id="logs"></a>
 ## Logs
@@ -523,11 +366,11 @@ Everything lives in the app's data folder: `%APPDATA%\ssh-tool`
 - **SQLite database** (`store.db`) - connections, folders,
   credential metadata, network profiles, port forwards, known hosts,
   icons, settings, snippets, workspaces. The schema migrates itself on
-  start; Settings -> About shows its version.
+  start; Settings > About shows its version.
 - **File vault** (`vault.enc`) - encrypted credential secrets,
   per-connection passwords, client certificates.
 - **Auto-unlock sidecar** (`vault.enc.local.key`) - optional, machine-
   bound (DPAPI on Windows, machine id on Linux); no OS keychain is used.
 - **Rolling log file** - `%APPDATA%\ssh-tool\logs\app.log` (Windows)
   or the equivalent XDG dir on Linux. 5 MiB cap, three historical
-  files kept (`.1`, `.2`, `.3`). Path shown in Settings → Logs.
+  files kept (`.1`, `.2`, `.3`). Path shown in Settings > Logs.

@@ -16,7 +16,7 @@ security updates through your package manager. Install them first:
 ```bash
 sudo pacman -S webkitgtk-6.0 gtk4                 # Arch / CachyOS
 sudo apt install libwebkitgtk-6.0-4 libgtk-4-1    # Debian / Ubuntu
-sudo dnf install webkitgtk6.0 gtk4                # Fedora / RHEL
+sudo dnf install webkitgtk6.0 gtk4                # Fedora
 ```
 
 Without them the binary fails in the dynamic loader with
@@ -105,7 +105,7 @@ and where they go included: [docs/macos.md](https://github.com/fpenezic/ssh-tool
 
 ## Updates
 
-ssh-tool updates itself: Help > Check for updates downloads the new
+ssh-tool updates itself: the status-bar pill (or Settings > Updates > Check now) downloads the new
 build and swaps it in place, on Windows and Linux alike. It works from
 anywhere your user owns - `~/.local/bin`, `%LOCALAPPDATA%`, the desktop,
 anywhere in `$HOME`.

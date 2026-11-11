@@ -24,14 +24,12 @@ Two paths:
   that protects the vault.
 - **Unlock vault** (subsequent runs) - type the same passphrase.
 
-Optional: **Remember on this machine** ticks the auto-unlock sidecar.
-The next launch skips the prompt by deriving the unlock key from a
-file kept under the OS keychain when available.
+Optional: **Remember on this machine** sets up the auto-unlock sidecar: a machine-bound file next to the vault (sealed with DPAPI on Windows, keyed to the machine id elsewhere; no OS keychain is used). The next launch skips the prompt.
 
 The vault file lives outside the SQLite DB so the encrypted secrets
 don't share blast radius with the connection tree.
 
-**Auto-lock**: Settings → Vault → "Auto-lock after idle (minutes)"
+**Auto-lock**: Settings > Vault: "Auto-lock after idle (minutes)"
 re-locks the vault and re-prompts at the VaultGate after the
 specified idle period. 0 (default) disables. Open terminal sessions
 and port forwards keep running across a lock - only the credential
@@ -44,7 +42,7 @@ The main window has a top tab bar with four sections:
 
 - **Connections** - folder tree on the left, connection editor on the
   right. With nothing selected the right side shows the home pane
-  (see §3, Home pane); the **Home** button in the tree header, **Esc**
+  (see section 3, Home pane); the **Home** button in the tree header, **Esc**
   in the tree or a click on empty tree space goes back to it.
 - **Credentials** - credential folder tree on the left, credential
   editor on the right.
@@ -54,11 +52,7 @@ The main window has a top tab bar with four sections:
 
 On the right edge of the top tab bar:
 
-- **Native terminal** button - opens a fresh local OS terminal
-  (no SSH attached). Useful for quick local commands without
-  leaving the app. Spawns Windows Terminal / PowerShell / cmd
-  per Settings → Connection → External terminal on Windows;
-  Terminal.app on macOS; `$TERMINAL` or a fallback list on Linux.
+- **Local shell** button (labelled `Local: <shell>`) - opens the default local shell as a tab (Settings > Shells). Its chevron opens any other local shell one-off, sets the default for a plain click, and has **External OS terminal**: a fresh terminal window outside the app (Windows Terminal / PowerShell / cmd / WSL per Settings > Shells > External terminal on Windows; Terminal.app on macOS; `$TERMINAL` or a fallback list on Linux).
 - **Search** button (`Ctrl+K`) - opens the quick palette.
 
 The sidebar (left column) of Connections and Credentials views is
@@ -77,8 +71,8 @@ Relaunching reopens it where you left it.
 A **status bar** along the bottom (22 px) surfaces, from left to
 right:
 
-- **Workspaces** dropdown - recent workspaces + Save current as… +
-  Manage…
+- **Workspaces** dropdown - recent workspaces + Save current as... +
+  Manage...
 - Live session count (clickable, jumps to Terminal). Coloured
   yellow if any are in error.
 - **Active tunnels** indicator (green cable + count) when at
@@ -130,7 +124,7 @@ right:
   pick one when several run.
 - Right-click the status bar to pick which items it shows; warnings
   (locked vault, issues, updates, sharing, VPN) always show.
-- Version pill on the right - click to jump to Settings → About.
+- Version pill on the right - click to jump to Settings > About.
 
 Toast notifications appear in the bottom-right corner for
 non-blocking confirmations (saves, errors). Click a toast to

@@ -13,7 +13,7 @@ description, or bookmark URL.
   stop a tunnel, open a bookmark.
 - **Ctrl+Enter** or **Ctrl+click** - mark a connection without
   connecting. See below.
-- **Esc** - close.
+- **Esc** - clear the query; with nothing typed, close.
 
 Connections rank slightly above folders at similar scores; tunnels
 and bookmarks rank slightly below so a query that matches both a
@@ -24,10 +24,7 @@ list.
 
 ### Opening several hosts at once
 
-Mark connections with **Ctrl+Enter** (or Ctrl+click) and they get a
-coloured stripe; the footer counts them. **Enter** then connects
-every marked host instead of the highlighted row, and `clear` in the
-footer drops the set.
+Mark connections with **Ctrl+Enter** (or Ctrl+click) and they get a coloured stripe; the footer counts them. **Enter** then connects every marked host, plus the highlighted one when it is not marked yet (the footer then reads "connect 2 marked + this"): mark two, search the third and press Enter to open all three. `clear` in the footer drops the set.
 
 Marks survive retyping the query, so hosts that no single search
 matches can still be collected: find the first, mark it, search
@@ -77,8 +74,7 @@ tunnel, launches the isolated browser at the bookmark URL.
 | **Ctrl/Cmd+Shift+P** | Open Snippet palette (fires into active terminal) |
 | **Ctrl/Cmd+S** | Save the open editor (connection / folder / credential) |
 | **F2** | Rename the selected connection or folder in the tree, in place |
-| **Esc** | Close Quick palette / modal / context menu |
-| **F12** | Open DevTools (development aid) |
+| **Esc** | Close Quick palette (a typed query is cleared first) / modal / context menu |
 
 A `?` button next to the top-nav Search opens an in-app cheat sheet
 listing every shortcut and mouse gesture - same content as this
@@ -93,7 +89,7 @@ combos elsewhere in the app.
 |-------|--------|
 | **Ctrl+Tab** | Next tab (wraps around) |
 | **Ctrl+Shift+Tab** | Previous tab (wraps around) |
-| **Ctrl+1** … **Ctrl+8** | Jump to tab N |
+| **Ctrl+1** ... **Ctrl+8** | Jump to tab N |
 | **Ctrl+9** | Jump to last tab (Chrome / VS Code parity) |
 | **Ctrl+Shift+W** | Close active tab |
 | **Ctrl+Shift+T** | Reopen most recently closed tab (32-deep stack, SSH only - local shells lose identity on close) |

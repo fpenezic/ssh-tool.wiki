@@ -57,7 +57,7 @@ on a suggestion forgets it.
   broadcast**), **Ungroup tabs** (when grouped), **Close tab**.
 - With several tabs selected (Ctrl/Cmd+click, Shift+click), right-click
   one of them for actions on all of them, among them **Upload file to N
-  tabs…**, **Download files from N tabs…** and **Reconnect N tabs**.
+  tabs...**, **Download files from N tabs...** and **Reconnect N tabs**.
   Upload and download are the Fleet tools above, but over each tab's
   open session - no new login, so hosts behind a password prompt or 2FA
   work too. Reconnect follows the bulk-connect limits in Settings.
@@ -77,7 +77,7 @@ file - the format asciinema and every web cast player understand.
   - the file is finalised either way, never discarded.
 - Files land in `<data dir>/recordings/` by default, named
   `<connection>-<timestamp>.cast`; change the folder under
-  **Settings > Terminal > Session recording**. A toast shows the
+  **Settings > Terminal: Session recording**. A toast shows the
   full path on every stop.
 - Recording captures **output only**. Keystrokes are never written,
   so a password typed at a sudo prompt cannot end up in the file.
@@ -87,7 +87,7 @@ file - the format asciinema and every web cast player understand.
 
 ### Playing recordings
 
-**Settings > Terminal > Session recording > Browse recordings…**, or
+**Settings > Terminal: Session recording > Browse recordings...**, or
 the palette command **Browse session recordings**, opens the
 recordings browser: every `.cast` file in the recordings folder with
 date, duration and size. **Play** opens the built-in player - a
@@ -128,16 +128,9 @@ Pane toolbar (top of each pane):
 
 ### Terminal output
 
-- xterm.js with the WebGL renderer (canvas fallback if WebGL fails).
-  The glyph cache is cleared on every resize so full-screen TUIs
-  (htop, btop) that repaint the whole grid don't ghost old cells over
-  new ones; **Ctrl+Shift+L** forces a redraw if it ever happens
-  in-place.
-- Scrollback persists across pane detach/redock and UI reloads -
-  backend buffers PTY output, frontend replays on mount.
-- Themes - built-in choices including One Dark Pro and several
-  Catppuccin / Dracula / Solarized variants. Persisted as
-  `terminal_theme`.
+- xterm.js, drawn by the canvas renderer by default; **GPU rendering (WebGL)** in Settings > Terminal switches new tabs to WebGL (off by default: it garbles text on some GPUs; canvas again if WebGL fails). On Android terminal tabs always use canvas; the setting still applies to recording playback there. The glyph cache is cleared on every resize so full-screen TUIs (htop, btop) that repaint the whole grid don't ghost old cells over new ones; **Ctrl+Shift+L** forces a redraw if it ever happens in-place.
+- Scrollback persists across pane detach/redock and UI reloads - backend buffers PTY output, frontend replays on mount.
+- Themes - built-in choices including One Dark Pro and several Catppuccin / Dracula / Solarized variants. Persisted as `terminal_theme`.
 - Font size - Ctrl+wheel zooms, persists as `terminal_font_size`.
 - Web links - URLs in output are click-to-open in the system browser.
 
@@ -214,12 +207,12 @@ ssh-tool is in the background.
 If a remote shell exits cleanly (`Ctrl+D`, `exit 0`), the tab closes
 after a 250 ms delay so the user sees the disconnect message briefly.
 Abnormal closes stay open so the reason is visible. Toggle via
-Settings → Terminal → "Auto-close tab on clean exit".
+Settings > Terminal: "Auto-close tab on clean exit".
 
 ### Auto-reconnect
 
 Connections with auto-reconnect on retry with exponential backoff
-after a non-user-initiated drop. UI shows "reconnecting…" hint with
+after a non-user-initiated drop. UI shows "reconnecting..." hint with
 attempt number. Cancel via the Reconnect button on the pane toolbar
 or by closing the tab.
 
@@ -326,9 +319,9 @@ first, so clicking it twice does not concatenate two commands.
 
 ### Toolbar actions
 
-- **Upload file** - native file dialog → file uploads under current
+- **Upload file** - native file dialog -> file uploads under current
   cwd with the original filename.
-- **Upload folder** - native directory dialog → recursive upload
+- **Upload folder** - native directory dialog -> recursive upload
   with progress tracking per file + aggregate.
 - **Download** - single-file download via native save dialog;
   directories use a directory picker and mirror the tree under
@@ -444,8 +437,7 @@ To have double-click / Enter open the Kafka tab instead of a terminal (a
 connection that exists for its cluster), set **Double-click opens** to
 **Kafka** on the General tab.
 
-Every setting inherits through folders like the SSH ones; **Resolved &
-inherited** on the General tab shows what applies.
+Every setting inherits through folders like the SSH ones; **Resolved & inherited** on the Advanced tab shows what applies.
 
 ### Opening it
 
@@ -501,12 +493,9 @@ without starting their consumers. A topic opens on its own subtabs:
 
 ### Consuming
 
-Pick where to start - the last N records of every partition, the
-beginning, new records only, an offset, or a time - a partition or all, an
-optional record limit, and whether to **stop at end** (the end offsets as
-they were when you started). The consumer never joins a consumer group and
-never commits an offset: reading a topic here cannot move anyone's real
-consumers.
+Pick where to start - the last N records of every partition, the last N records of the topic, the beginning, new records only, an offset, or a time - a partition or all, an optional record limit, and whether to **stop at end** (the end offsets as they were when you started). The consumer never joins a consumer group and never commits an offset: reading a topic here cannot move anyone's real consumers.
+
+**Last N in topic** is the newest N records across all partitions by record time (or of the one partition picked), listed oldest first: it reads the last N offsets of every partition read, picks the newest N records among them and shows them once every partition is read, or once 5 seconds pass with nothing more from the partitions still being read (the consumer's status line says "picking the newest of ... read" until then; a partition that slow is left out of the pick, and with stop at end the read ends there; without it, the records that partition sends later come after the pick in arrival order, older ones too, like new records). The pick is held within the buffer's bounds (with large records, fewer than N fit). Records produced while it is made are not held: each partition pauses at the end it had at start, and the read goes on from there once the pick shows, so they come after it, in order, followed by new records as they come; with stop at end the read ends with the pick. A record limit keeps the newest of the pick and, as in every mode, stops the read once reached, stop at end or not. A Keep only filter picks among the matches in what was read. Two limits come with reading only that window. On a compacted topic, or one written in transactions, the last N offsets of a partition hold fewer than N records (removed records and commit markers take offsets too), so the pick can be shorter than N, as with Last N per partition. When producers set their own record timestamps and those run out of order within a partition, a newer record at an older offset outside the window is not seen: the pick is the newest by timestamp among the last N offsets of each partition.
 
 Records arrive in a list (partition, offset, time, key, value); a record
 opens below with its value pretty-printed when it is JSON, a hex dump when
@@ -518,12 +507,12 @@ its consumers share equally - running ones and finished ones that still
 hold records (Clear or closing the topic tab gives the share back), so
 listening to more topics keeps fewer records of each.
 
-**Keep only** (key contains / value contains / header contains) is a match
+**Keep only** (key contains / value contains / header name / value contains) is a match
 done before storing: a record is kept only if it contains every filled text,
 ignoring case, anywhere in the full key, value or a header name or value.
 The rest are counted but not stored, so the status line reads "3 matched of
 48k read", and a limit counts matches (a limit of 1 stops at the first
-hit). It applies when Consume starts; the filter above the list still
+hit; in Last N in topic it keeps the newest match of the pick). It applies when Consume starts; the filter above the list still
 searches what is already buffered. Texts are plain substrings, no regex. A
 binary payload matches on the text inside it (strings in Protobuf or Avro)
 and on the base64 the list shows for it.
@@ -596,6 +585,7 @@ the database and Kafka:
   would otherwise commit on its own and escape the transaction;
   `SELECT ... INTO OUTFILE` is refused too). It is a strong guard, but the
   real guarantee is a login with read-only grants - use one for production.
+  `EXPLAIN ANALYZE` (also spelled `ANALYSE`, or with the option quoted) runs the statement, so it counts as a write.
   Oracle, SQL Server and Db2 differ, see their sections.
 - **TLS** - *Require* (encrypted, certificate not checked) or *Verify
   certificate* (it must match the address's host name), end to end inside
@@ -622,17 +612,13 @@ is what **Double-click opens -> Database** opens.
 
 ### Several databases on one host
 
-One Database tab already shows every database of its server, and each
-query tab picks the one it runs on. When a host needs more than one login or server - *prod* and *stage* with different users, read-only for one of them, or PostgreSQL and MySQL side by side - list them under **Databases on this host** in the connection's Services tab: a name, and only what differs (database, login, writes, engine, address); empty fields take the values above. Each is a row under the connection in the tree (unless its **Show in tree** is off), opens its own tab (`host / stage`) on double-click or Enter, and is in the right-click menu as **Open database stage**.
+One Database tab already shows every database of its server, and each query tab picks the one it runs on. When a host needs more than one login or server - *prod* and *stage* with different users, read-only for one of them, or PostgreSQL and MySQL side by side - list them under **Databases on this host** in the connection's Services tab: a name, and only what differs (database, login, writes, engine, address); empty fields take the values above. Each is a row under the connection in the tree (unless its **Show in tree** is off), opens its own tab (`host / stage`) on double-click or Enter, and is in the right-click menu as **Open database stage**.
 
-A folder can hold the list too (**Databases on every host in this folder** in the folder's Database settings): a replicated cluster lists *prod* and *stage* once, and every connection under the folder shows them, before the ones it lists itself. Empty fields take each connection's own values, so one entry works on every node. On a connection, an inherited database is shown with the folder it comes from; it is edited in that folder, but the connection can give it its own login, hide it (**Show in tree** off, or **Remove** on its tree row, which hides it on that connection only) or make it the default.
+A folder can hold the list too (**Databases on every host in this folder** in the folder's Database settings, shown with the folder's own Database switch off as well): a replicated cluster lists *prod* and *stage* once, and every connection under the folder that has the Database on shows them, before the ones it lists itself. Empty fields take each connection's own values, so one entry works on every node. On a connection, an inherited database is shown with the folder it comes from; it is edited in that folder, but the connection can give it its own login, hide it (**Show in tree** off, or **Remove** on its tree row, which hides it on that connection only) or make it the default.
 
 ### Opening it
 
-**Open** next to Connect in the connection header (the default database;
-its arrow lists every database and Kafka), **Open database** in
-the connection's right-click menu, on a terminal tab's right-click menu, or
-the default action as above. A second open of the same connection brings its tab forward. The SSH session opens with the first request, with the usual host-key and password prompts.
+**Open** next to Connect in the connection header (the default database; its arrow lists every database and Kafka), **Open database** in the connection's right-click menu, on a terminal tab's right-click menu, or the default action as above. A second open of the same connection brings its tab forward. The SSH session opens with the first request, with the usual host-key and password prompts.
 
 While the tab is open the app checks the server every 20 seconds: a trivial `SELECT 1` (`FROM DUAL` on Oracle, `FROM SYSIBM.SYSDUMMY1` on Db2) on the SQL engines, on ClickHouse, OpenSearch and Redis the same version and current-user request the tab starts with (`SELECT version(), currentUser()...`, `GET /` with the security plugin's authenticate call, `INFO server` and `ACL WHOAMI`). The tab's dot and the database's row in the tree are green only while the server answers, red once it does not (a stopped server, a failover, a dropped VPN behind a live SSH session; the tab's tooltip says why), and plain while it connects or after the tab is closed. When the server answers again they turn green by themselves, and a list that failed to load in the meantime is read again once; if that fails too, **Try again** or the reload button at the top of the list reads it. The check keeps the SSH session in use while the tab is open; it runs on the tab's tree and table connection, not in a query tab's own session, so a server's idle timeout can still end a query tab's session (its settings and temporary tables go with it). Whether the next run recovers on its own depends on the engine; if a run fails after a long pause, close the query tab and open a new one.
 
@@ -654,27 +640,12 @@ opens a new query tab on it.
 A query tab has an SQL editor with highlighting for the engine and
 completion of the table names listed so far.
 
-- **Ctrl+Enter** (or **Run**) runs the statement under the cursor - or the
-  selection - and **Ctrl+Shift+Enter** (**Run all**) the whole script,
-  statement by statement, stopping at the first error. Semicolons inside
-  strings, comments and PostgreSQL `$$` bodies do not split.
-- **Limit** caps the rows a statement brings back (500 by default, up to
-  100 000); a read cut at the limit is stopped on the server, so a `SELECT`
-  without `LIMIT` on a huge table is not read to the end. Two exceptions:
-  inside a PostgreSQL transaction you opened (stopping the statement would
-  abort the transaction), and a statement that changes data while
-  returning rows (`DELETE ... RETURNING`) - those are read to the end and
-  only the limit is shown.
+- **Ctrl+Enter** (or **Run**) runs the statement under the cursor - or the selection - and **Ctrl+Shift+Enter** (**Run all**) the whole script, statement by statement, stopping at the first error. Semicolons inside strings, comments and PostgreSQL `$$` bodies do not split.
+- **Limit** caps the rows a statement brings back (500 by default, up to 100 000); a read cut at the limit is stopped on the server, so a `SELECT` without `LIMIT` on a huge table is not read to the end. Two exceptions: inside a PostgreSQL transaction you opened (stopping the statement would abort the transaction), and a statement that changes data while returning rows (`DELETE ... RETURNING`) - those are read to the end and only the limit is shown.
 - **Stop** cancels the running statement on the server.
-- Each query tab has its own server session: `SET`, temporary tables and an
-  open transaction carry from one run to the next. On PostgreSQL the tab
-  shows **in transaction** with **Commit** and **Roll back** while one is
-  open, and closing the tab asks first (closing rolls it back).
-- With several statements, each result is a chip above the grid. Result
-  sets show in a grid that stays fast with many rows: click a cell and
-  **Ctrl+C** copies it, double-click (or Enter) opens the full value below - JSON pretty-printed. A click on a column header sorts the rows (again for descending, a third time back to the server's order): numbers as numbers, `NULL` last; in a SQL table's Data view the header sorts the whole table on the server instead (see Tables). **Ctrl+F** (or the magnifier under the grid) keeps only the rows with the text in any column and marks the cells; **Esc** closes it. It works on the rows already fetched - on a table's Data view that is the page shown - and `#` keeps each row's number from the server. **CSV** and **JSON** save the rows as shown, including edited cell values.
-- On a connection marked *sensitive*, statements that change data are
-  listed for confirmation before they run.
+- Each query tab has its own server session: `SET`, temporary tables and an open transaction carry from one run to the next. On PostgreSQL the tab shows **in transaction** with **Commit** and **Roll back** while one is open, and closing the tab asks first (closing rolls it back).
+- With several statements, each result is a chip above the grid. Result sets show in a grid that stays fast with many rows. Click a cell; **Shift**+click, **Shift**+arrows or a drag select a block of cells, a click on `#` selects the row (**Shift** for several) and **Ctrl+A** everything. **Ctrl+C** copies one cell's value, or a block as a table: pasted into Excel it fills the cells, into Teams or Outlook it is a table (no header row; **Copy with headers** in the right-click menu adds it). Double-click (or Enter, or **Open value** in the menu) opens the full value below - JSON pretty-printed. The right-click menu also has **Copy as Markdown** and, on SQL engines, **Copy as WHERE** (the condition that picks the selected values: `col = v`, `col IN (...)` for one column, each row's cells ANDed for more). A click on a column header sorts the rows (again for descending, a third time back to the server's order): numbers as numbers, `NULL` last; in a SQL table's Data view the header sorts the whole table on the server instead (see Tables). **Ctrl+F** (or the magnifier under the grid) keeps only the rows with the text in any column and marks the cells; **Esc** closes it. It works on the rows already fetched - on a table's Data view that is the page shown - and `#` keeps each row's number from the server. **CSV** and **JSON** save the rows as shown, including edited cell values. In JSON a result with two columns of one name (a join's two `id`s) keeps both: the repeat is named `id (2)`, or the next free number when a column already has that name.
+- On a connection marked *sensitive*, statements that change data are listed for confirmation before they run.
 
 Values are shown the way `psql`, the `mysql` client and `clickhouse-client`
 print them: numbers keep their precision, `NULL` is marked, binary columns
@@ -731,7 +702,7 @@ Instant Client to install. What differs:
   statement. What a block prints with `DBMS_OUTPUT.PUT_LINE` shows under its
   result.
 - **Read-only** sends only `SELECT` and `WITH`, each in a `SET TRANSACTION
-  READ ONLY` that is rolled back; PL/SQL and `WITH FUNCTION` are refused. A
+  READ ONLY` that is rolled back; PL/SQL, `WITH FUNCTION` and a sequence's `NEXTVAL` (also written `seq."NEXTVAL"`) are refused. A
   function that runs as an autonomous transaction can still write - a
   login with read-only grants is the real guarantee.
 - **Stop** sends a break in band (no TCP urgent data through a tunnel): a
@@ -746,29 +717,13 @@ Instant Client to install. What differs:
 
 Microsoft SQL Server (MSSQL) and Azure SQL. What differs:
 
-- **The address names the port.** Named instances are not looked up (the
-  SQL Browser service is UDP, which no tunnel carries): give the
-  instance's port.
-- **Azure SQL Database** reaches only the database you log in to (no `USE`
-  of another), so that is the one the tree lists: put it in **Database**.
-- **GO ends a batch.** A line holding only `GO` separates statements like
-  `;` does; `GO 5` runs the batch five times, as sqlcmd does (up to 100000 statements in all). A `DECLARE` (its variables last the batch), a `BEGIN ... END`
-  block, an `IF` / `WHILE` and a `CREATE PROCEDURE / FUNCTION / TRIGGER` run
-  to the next `GO` as one batch. A batch with several result sets shows the
-  first and counts the rest; `PRINT` output shows under the result.
-- **Transactions** work as on PostgreSQL: `BEGIN TRAN` holds one across
-  runs, the tab shows it, and closing the tab rolls it back.
-- **Read-only.** SQL Server has no read-only transaction, and T-SQL needs
-  no semicolon between two statements (`SELECT 1 DELETE FROM t` is two), so
-  a read-only tab sends a plain `SELECT` or `WITH` only: no `EXEC`, `INTO`,
-  `OPENQUERY` / `OPENROWSET` or a second statement's keyword, inside a
-  transaction that is rolled back. A login with only `db_datareader` is the
-  real guarantee.
-- **TLS** *Off* still encrypts the login (the password), as SSMS does,
-  without checking the certificate.
-- **The tree** groups tables by schema; row counts and sizes come from the
-  partition statistics. SQL Server has no `SHOW CREATE TABLE`: **DDL** is
-  rebuilt from the catalog (views show their own definition).
+- **The address names the port.** Named instances are not looked up (the SQL Browser service is UDP, which no tunnel carries): give the instance's port.
+- **Azure SQL Database** reaches only the database you log in to (no `USE` of another), so that is the one the tree lists: put it in **Database**.
+- **GO ends a batch.** A line holding only `GO` separates statements like `;` does; `GO 5` runs the batch five times, as sqlcmd does (up to 100000 statements in all). A `DECLARE` (its variables last the batch), a `BEGIN ... END` block, an `IF` / `WHILE` and a `CREATE PROCEDURE / FUNCTION / TRIGGER` run to the next `GO` as one batch. A batch with several result sets shows the first and counts the rest; `PRINT` output shows under the result.
+- **Transactions** work as on PostgreSQL: `BEGIN TRAN` holds one across runs, the tab shows it, and closing the tab rolls it back.
+- **Read-only.** SQL Server has no read-only transaction, and T-SQL needs no semicolon between two statements (`SELECT 1 DELETE FROM t` is two), so a read-only tab sends a plain `SELECT` or `WITH` only: no `EXEC`, `INTO`, `OPENQUERY` / `OPENROWSET` or a second statement's keyword (including `SETUSER`, `RAISERROR`, `WAITFOR` and `CHECKPOINT`, which the rollback does not undo), inside a transaction that is rolled back. A login with only `db_datareader` is the real guarantee.
+- **TLS** *Off* still encrypts the login (the password), as SSMS does, without checking the certificate.
+- **The tree** groups tables by schema; row counts and sizes come from the partition statistics. SQL Server has no `SHOW CREATE TABLE`: **DDL** is rebuilt from the catalog (views show their own definition).
 
 <a id="db2"></a>
 ### Db2
@@ -792,7 +747,7 @@ a pure-Go driver: no IBM client to install. What differs:
 - **Read-only.** The driver has no read-only transaction: a read-only tab
   sends only `SELECT`, `WITH` and `VALUES` - no `CALL`, SQL PL block, query
   over `INSERT` / `UPDATE` / `DELETE` / `MERGE` (`FINAL TABLE`,
-  `OLD TABLE`) or `NEXT VALUE FOR` - with autocommit off, and rolls each
+  `OLD TABLE`), `NEXT VALUE FOR` or `seq.NEXTVAL` - with autocommit off, and rolls each
   run back (Db2 rolls back DDL too). A login with read-only grants is the
   real guarantee.
 - **Transactions** - statements autocommit, as on Oracle; `COMMIT` and
@@ -842,19 +797,9 @@ cluster as the one database.
   ```
 
   **Ctrl+Enter** runs the request or statement under the cursor.
-- **Results.** Search hits come back as a grid (`_index`, `_id`, `_score`,
-  then the document's fields) with the total hit count below it; `_cat`
-  requests as a grid too (sent with `format=json` unless you ask for
-  another); SQL as a grid, paged through the cursor up to the row limit.
-  Anything else, aggregations included, is the response's JSON,
-  pretty-printed a line per row. An error shows the cluster's type and reason.
-- **Read-only** sends only GET and HEAD requests, POST to the search
-  endpoints (`_search`, `_count`, `_msearch`, `_mget`, `_field_caps`,
-  `_validate`, `_explain`, `_analyze`, `_termvectors`, `_rank_eval`) and
-  SQL that reads. The cluster has no read-only session, so this check is
-  all the tab can do: a login with a read-only role is the real guard.
-- **Stop** closes the request; the cluster cancels a search whose client
-  went away. There are no sessions or transactions.
+- **Results.** Search hits come back as a grid (`_index`, `_id`, `_score`, then the document's fields) with the total hit count below it; `_cat` requests as a grid too (sent with `format=json` unless you ask for another); SQL as a grid, paged through the cursor up to the row limit. Anything else, aggregations included, is the response's JSON, pretty-printed a line per row. An error shows the cluster's type and reason.
+- **Read-only** sends only GET and HEAD requests, POST to the search endpoints (`_search`, `_count`, `_msearch`, `_mget`, `_field_caps`, `_validate`, `_explain`, `_analyze`, `_termvectors`, `_mtermvectors`, `_rank_eval`, `_search_shards`, `_render`) and SQL that reads. A POST whose path a proxy in front of the cluster could rewrite into another endpoint (`.` or `..` segments, `;`, `//`, encoded slashes outside a date-math name) is refused. The cluster has no read-only session, so this check is all the tab can do: a login with a read-only role is the real guard.
+- **Stop** closes the request; the cluster cancels a search whose client went away. There are no sessions or transactions.
 
 <a id="redis"></a>
 ### Redis
@@ -864,31 +809,11 @@ TLS as for the others. The login is an ACL user and password; a password
 with no username is the `requirepass` password. **Database** is the
 database number (`3` or `db3`; empty is 0).
 
-- **The tree** lists the numbered databases (all of them when the login
-  may read `CONFIG GET databases`, else the ones with keys) and, in each,
-  the keys grouped by the part before their first `:` (`user:*`,
-  `session:*`; keys without one under *(no prefix)*). Groups come from a
-  `SCAN` of up to 10 000 keys; on a bigger keyspace the counts say they
-  are from a sample.
-- **Data** lists a group's keys, sorted, with type, TTL (`-1`: none),
-  size (bytes of a string, elements of a collection) and the value: a
-  string's start, a collection's first 20 elements as JSON. **DDL** shows
-  the pattern and the types seen.
-- **Query tabs** run one command per line, quoted as in `redis-cli`
-  (`SET k "two words"`, `"\x00"` escapes); `#` and `//` lines are comments.
-  `HGETALL`, `CONFIG GET` and `... WITHSCORES` come back as two columns,
-  `INFO` as section / name / value, `SCAN` as its keys with the next cursor
-  below the grid, other arrays a row per element; `OK` and integer replies
-  show as the result's message. `SELECT` carries to the next run.
-  `MONITOR`, `SUBSCRIBE`, `SYNC`, `HELLO`, `RESET`, `QUIT` and
-  `CLIENT REPLY` are refused: they would take the connection over.
-- **Stop** closes the tab's connection, which also breaks off a blocking
-  command (`BLPOP`, `XREAD BLOCK`); the next run connects again on the
-  same database.
-- **Read-only** sends only read commands (an allowlist that checks
-  subcommands: `CONFIG GET` reads, `CONFIG SET` does not; `EVAL_RO` and
-  `FCALL_RO` read, `EVAL` does not). Redis has no read-only session, so an
-  ACL user limited to `+@read` is the real guard.
+- **The tree** lists the numbered databases (all of them when the login may read `CONFIG GET databases`, else the ones with keys) and, in each, the keys grouped by the part before their first `:` (`user:*`, `session:*`; keys without one under *(no prefix)*). Groups come from a `SCAN` of up to 10 000 keys; on a bigger keyspace the counts say they are from a sample.
+- **Data** lists a group's keys, sorted, with type, TTL (`-1`: none), size (bytes of a string, elements of a collection) and the value: a string's start, a collection's first 20 elements as JSON. **DDL** shows the pattern and the types seen.
+- **Query tabs** run one command per line, quoted as in `redis-cli` (`SET k "two words"`, `"\x00"` escapes); `#` and `//` lines are comments. `HGETALL`, `CONFIG GET` and `... WITHSCORES` come back as two columns, `INFO` as section / name / value, `SCAN` as its keys with the next cursor below the grid, other arrays a row per element; `OK` and integer replies show as the result's message. `SELECT` carries to the next run. `MONITOR`, `SUBSCRIBE`, `SYNC`, `HELLO`, `RESET`, `QUIT` and `CLIENT REPLY` are refused: they would take the connection over.
+- **Stop** closes the tab's connection, which also breaks off a blocking command (`BLPOP`, `XREAD BLOCK`); the next run connects again on the same database.
+- **Read-only** sends only read commands (an allowlist that checks subcommands: `CONFIG GET` reads, `CONFIG SET` does not; `EVAL_RO` and `FCALL_RO` read, `EVAL` does not). Commands whose reply carries a password are refused too: `CONFIG GET` with a pattern that matches `requirepass`, `masterauth` and the like (`CONFIG GET *`), `ACL LIST` and `ACL GETUSER`. Redis has no read-only session, so an ACL user limited to `+@read` is the real guard.
 
 ### Tables
 
@@ -899,15 +824,19 @@ CREATE`; on PostgreSQL rebuilt from the catalog, without partitioning,
 storage options, ownership and grants). **Query** opens a query tab on the
 table.
 
+**Right-click in the tree.** A table or view: **Open data**, **Structure**, **DDL**, **New query** (a `SELECT` of the first 100 rows), **Count rows** (the exact `COUNT(*)`, run on a session of its own and shown in a note; on OpenSearch the `_count` request opens in a query tab), **Copy name** (quoted and qualified the engine's way), **Copy DDL**, **Export to CSV...**, **Export to JSON...** and **ER diagram**. A database: **New query**, **ER diagram**, **Copy name**, **Refresh tables**; a schema: **ER diagram** and **Copy name**.
+
+**Export a whole table** (PostgreSQL, MySQL / MariaDB, Oracle, SQL Server, Db2, ClickHouse): the rows are read 10000 at a time, in primary-key order, then saved where you choose. A bar under the tree counts the rows read and has **Stop**; one export runs at a time. The file is as consistent as paging through the table is: rows written meanwhile can be missed or read twice, and a table without a primary key has no fixed order between pages, so the note at the end warns when such a table (or one whose key could not be read) took more than one page. A value longer than 256 KiB is cut, and the note at the end says how many were. OpenSearch (10000 documents at most by paging) and Redis (a sample of keys) have no export of the whole object; save the grid's rows with **CSV** / **JSON** instead.
+
 **Following foreign keys.** On PostgreSQL, MySQL / MariaDB, Oracle, SQL Server and Db2, a cell in a foreign key column shows a small link icon (not on NULL). Click it and the tab moves to the row that value references: the referenced table, filtered to that key (all of its columns for a composite key). Keep following from there; a breadcrumb above the grid shows the path (`orders / customers (id = 42) / countries (code = HR)`), **Back** returns one step and a click on a crumb jumps back to it. Structure and DDL show the table you are on. The key values are sent as parameters, so reading them is as read-only as browsing. A column that belongs to several keys asks which one to follow.
 
 **Referenced by** (under the grid, same engines) walks the other way: pick a row and it lists the tables whose foreign keys point at it, each with how many of their rows do (counted up to 50, shown as `50+` beyond). A click opens those rows, on the same breadcrumb.
 
 **Filter and sort on the server.** **Filter** opens conditions on columns (`=`, `<>`, `<`, `>`, `<=`, `>=`, `LIKE`, `NOT LIKE`, `IS NULL`, `IS NOT NULL`; all must hold), applied to the whole table, not just the page; a header click sorts the table (ascending, descending, off), with the primary key after it so Prev / Next stay stable. Values go as parameters.
 
-**Copy as SQL** puts `INSERT` or `DELETE` statements for the picked row, or the whole page, on the clipboard, in the engine's own syntax (binary values as hex literals, Oracle dates as `TIMESTAMP '...'`).
+**Copy as SQL** (and the right-click menu of the grid) puts `INSERT` or `DELETE` statements for the selected rows, or the whole page, on the clipboard (`INSERT` with the changed cell values as shown, `DELETE` matching the rows as they are on the server), in the engine's own syntax (binary values as hex literals, Oracle dates as `TIMESTAMP '...'`).
 
-**Editing cells.** Double-click a cell, then **Edit** in the value pane: **Set** (or **Set NULL**) marks the cell as changed, in yellow. Nothing is sent: **Script** opens the changes as `UPDATE` statements in a query tab, keyed by the primary key, to read and run there (on a sensitive connection Run asks first, as for any write); **Discard** drops them. Moving to another page or table asks before it drops unsent edits. A table without a primary key gets statements that name every column and say so. Not offered on a read-only connection.
+**Editing cells.** Editing works in a table's **Data** view on a SQL engine that is not read-only; query results are not edited. Double-click a cell (or **F2** / **Enter**, or **Edit** in the right-click menu) and type in place (**Shift+Enter** opens the value pane instead): **Enter** keeps the value and moves down, **Tab** right (**Shift+Tab** left), **Esc** drops it, a click elsewhere keeps it. A long or multi-line value opens in the value pane below instead, with **Set** and **Set NULL**. **Set NULL** (**Set NULL (all selected)**) and **Revert the change** (**Revert N changes**) are in the right-click menu too, for every selected cell. A changed cell is yellow with a mark in its corner, and its row number turns yellow, so changes stay visible while a cell is picked or scrolled away; hovering one shows the old value. Nothing is sent: **Script** opens the changes as `UPDATE` statements in a query tab, keyed by the primary key, to read and run there (on a sensitive connection Run asks first, as for any write); **Discard** drops them. Moving to another page or table asks before it drops unsent edits. A table without a primary key gets statements that name every column and say so. Not offered on a read-only connection.
 
 **Query timeout.** In the connection's (or folder's) Database settings, **Query timeout (s)** stops a query tab's statement that runs longer, on the server, the way **Stop** does; the result says so. Empty inherits, 0 means no limit (the default). It applies to Database tabs opened after the change.
 
@@ -993,7 +922,7 @@ Three entry points:
 ### How it works
 
 - Groups live on the backend as `map[string]map[string]bool` -
-  group ID → member set. The empty key (`""`) is the default
+  group ID -> member set. The empty key (`""`) is the default
   group. Every window observes the same state via the
   `broadcast_groups_changed` event so detached windows stay in
   sync. The legacy `broadcast_changed` event still fires with
@@ -1040,7 +969,7 @@ everything. Persistence is tracked in `docs/TODO.md`.
 ### Detach a tab to a new window
 
 Drag a tab out of the tab bar - the app opens a new top-level window
-carrying just that tab. Right-click → **Detach to new window** does
+carrying just that tab. Right-click > **Detach to new window** does
 the same explicitly.
 
 The session pool is shared across windows. A detached window
@@ -1078,7 +1007,7 @@ when you regularly bounce between several jobs - production for
 client A, staging for client B, your own homelab - each with its
 own 5-15 terminals open.
 
-Manage them under **Settings → Appearance → Workspaces** or via the
+Manage them under **Settings > Workspaces** or via the
 **Workspaces** segment in the status bar (bottom-left).
 
 - **New workspace from N tabs** - select tabs (Ctrl/Shift+click), then
@@ -1107,8 +1036,8 @@ Frame membership:
   it; drag it onto a tab outside the frame, or the empty end of the bar,
   to take it out. Dropped on the left edge of the frame's name, a tab
   goes in front of the frame, outside it - the way to put a tab first
-  when a workspace starts the bar. Right-click a tab for **Add to workspace "…"** and
-  **Remove from workspace "…"**, which also act on a multi-selection.
+  when a workspace starts the bar. Right-click a tab for **Add to workspace "..."** and
+  **Remove from workspace "..."**, which also act on a multi-selection.
 - A dot on the frame's name means its tabs changed since the last save.
   Nothing is saved on its own - **Save changes** writes the frame.
 - A tab opened later lands outside the frame until you add it.
@@ -1120,14 +1049,14 @@ Frame membership:
 
 ### Tab groups
 
-Tabs can be tagged with a **group name** (right-click a tab →
-*Set group name…*). The name shows as a small coloured chip in the
+Tabs can be tagged with a **group name** (right-click a tab >
+*Set group name...*). The name shows as a small coloured chip in the
 tab bar; the colour is deterministic from the name, so all tabs
 sharing a group land in the same colour. Group metadata is part of
 the workspace snapshot, so a "client-a · prod" group survives
 Open/Save cycles.
 
-Clear a group via right-click → *Clear group*, or set the name to
+Clear a group via right-click > *Clear group*, or set the name to
 empty.
 
 <a id="snippets"></a>
@@ -1154,12 +1083,12 @@ apt update`, `tail -f /var/log/syslog`, `kubectl get pods -A`, etc.
 - **Broadcast aware.** If the origin session is part of an active
   broadcast group, the snippet body is fanned out to every member
   (SSH or local PTY) instead of just the foreground tab.
-- The Batch exec modal has its own inline **Load snippet…** picker
+- The Batch exec modal has its own inline **Load snippet...** picker
   (since the global palette would fight focus with the modal) -
   picks a snippet and loads its body into the command field for
   editing before Run.
 
-Manage the library under **Settings → Snippets**:
+Manage the library under **Settings > Snippets**:
 
 - **Name** - short label shown in the palette.
 - **Body** - command text. Supports multi-line.
@@ -1173,7 +1102,7 @@ recency on an empty query.
 
 **Default snippets.** A fresh install seeds a small starter set (below).
 An existing install is never touched - click **Load defaults** in
-Settings → Snippets to add the ones you don't already have (it skips
+Settings > Snippets to add the ones you don't already have (it skips
 duplicates). The set:
 
 | Name | Body |
@@ -1193,7 +1122,7 @@ duplicates). The set:
 <a id="connect-feedback"></a>
 ## Connect feedback
 
-Two improvements over plain "connecting…" spinners:
+Two improvements over plain "connecting..." spinners:
 
 - **Live stage label** - the Connect button updates with the current
   step: *Connecting to bastion1*, *TCP dial bastion1*, *SSH handshake

@@ -61,14 +61,7 @@ An empty card says how to fill it.
 
 ### Name filter
 
-A live search bar above the tree filters by connection name OR
-hostname (case-insensitive substring). While the filter is
-active every folder containing a match auto-expands so you don't
-have to chase them. Clear with the **×** at the right or by
-emptying the input. This is separate from the Ctrl+K palette
-(see §11) - the palette is one-shot fuzzy-and-connect; the
-filter narrows the tree itself so you can still browse, select,
-right-click, and edit.
+A live search bar above the tree filters by connection name, hostname or tag (case-insensitive substring). The tree follows a short pause in typing (about a tenth of a second), so a typed word filters it once; **Enter** or **Down** applies what is typed at once and moves to the first visible row (the folder that holds the first match, when it is in one). While the filter is active every folder containing a match auto-expands so you don't have to chase them. Clear with the **×** at the right or by emptying the input; clearing applies at once. This is separate from the Ctrl+K palette (see section 11) - the palette is one-shot fuzzy-and-connect; the filter narrows the tree itself so you can still browse, select, right-click, and edit.
 
 ### Tag filter
 
@@ -90,7 +83,7 @@ A host other connections jump through gets a small mark with how many
 use it; hover for the list. The connection's detail ends with **Jump
 host for**, each entry revealing that folder or connection in the
 tree. A folder that sets its own jump chain, or an inventory folder
-with a bastion route, carries a route mark. Settings → Connection
+with a bastion route, carries a route mark. Settings > Connection
 tree picks *Off*, *Bastions only* (default) or *Bastions and routed
 connections*; the last also marks connections with a jump chain of
 their own, but not ones that only inherit their folder's.
@@ -114,7 +107,7 @@ their own, but not ones that only inherit their folder's.
   - **Set** - write this value to all selected
 - Batch panel also exposes:
   - **Connect all** - opens a terminal tab per selected connection.
-  - **▶ Run command…** - fan out a single one-off command to every
+  - **▶ Run command...** - fan out a single one-off command to every
     selected connection in parallel. No PTY, no terminal tab; each
     host opens its own quiet SSH chain, runs the command, returns
     stdout/stderr/exit. Useful for "uptime" / "df -h" / "systemctl
@@ -129,9 +122,9 @@ Selecting a folder (everything under it, subfolders and loaded cloud
 inventory entries included) or several connections shows a **Fleet**
 row in the right pane. The same entries are in the right-click menu.
 
-- **Gather facts…** - tick the facts to collect or pick a preset
+- **Gather facts...** - tick the facts to collect or pick a preset
   (*Sizing*, *Patch day*, *Health check*, *Everything*). *Save as
-  preset…* keeps the ticked facts, the custom column and the timeout
+  preset...* keeps the ticked facts, the custom column and the timeout
   under a name; a folder opens on the choice its last run used. All commands are read-only and
   run 8 hosts at a time. Update counts come from each host's cached
   package lists (`apt-get -s`, `dnf -C`), so they are as fresh as the
@@ -165,7 +158,7 @@ row in the right pane. The same entries are in the right-click menu.
   restarting, dead or exited with an error is red; one the engine
   restarted (crash, out of memory) within the last 7 days is yellow - a
   redeploy recreates the container and does not count; one that exited
-  with code 0 is listed for information. *Report settings…* takes
+  with code 0 is listed for information. *Report settings...* takes
   containers stopped on purpose (by name), like expected failed units. Chips on top count
   hosts with a filesystem over 80%, not on the newest kernel, or not
   updated in 30 days or more, measured at collection time. Failed units
@@ -186,7 +179,7 @@ row in the right pane. The same entries are in the right-click menu.
   installed, else from the last upgrade), no update for the
   set number of days, or security updates while its last update is older
   than the grace period (7 days by default - updates released since the
-  last patch day are listed, not flagged). *Report settings…* sets those
+  last patch day are listed, not flagged). *Report settings...* sets those
   thresholds and the *expected failed units* (a unit that fails by
   design, such as irqbalance on a small VM): they are listed apart and
   do not colour a host; *expected* next to a unit in the report adds it.
@@ -196,7 +189,7 @@ row in the right pane. The same entries are in the right-click menu.
   report (top and bottom, with the time the file was generated), and the
   *Logo* shown top right (PNG, JPEG, WebP or SVG; embedded in the saved
   file).
-  *Save report…* writes it as one HTML file;
+  *Save report...* writes it as one HTML file;
   open it in a browser to print or save as PDF. Runs on a folder are
   kept (the last 24) for those comparisons and trends; runs on a hand-
   picked set of hosts are not. *Changes since* appears only when you pick
@@ -211,16 +204,16 @@ row in the right pane. The same entries are in the right-click menu.
   custom column runs one command of your own and shows its first line;
   it has to pass the same read-only check as MCP commands. For a folder
   the last run is kept and shown as cards above the folder settings.
-- **Check TLS certificates…** - reaches each host on the given ports
+- **Check TLS certificates...** - reaches each host on the given ports
   the way a connect does (through its jump chain or network profile)
   and reads the certificate: expiry, subject, issuer, and whether it is trusted.
   Hosts you connect to by IP address are skipped. Under 14 days left, a
   **cert Nd** badge shows next to the host in the tree. One host at a
-  time: *Tools → TLS certificate* in the pane header.
-- **Compare file…** (two or more hosts) - reads one path on every host
+  time: *Tools > TLS certificate* in the pane header.
+- **Compare file...** (two or more hosts) - reads one path on every host
   as the login user, counts how many different versions exist, and
   diffs any two side by side. Read-only; up to 1 MiB per file.
-- **Copy SSH key…** - pick a credential that holds an SSH key, *Check
+- **Copy SSH key...** - pick a credential that holds an SSH key, *Check
   hosts* to see where it is already present, then add it where it is
   missing. The line gets a comment (prefilled with the key's own comment
   or the credential's name) so whoever reads the file later knows whose
@@ -228,7 +221,7 @@ row in the right pane. The same entries are in the right-click menu.
   under another comment counts as already present. It only appends to
   `~/.ssh/authorized_keys` and never removes or rewrites a line. Connections that log in as root are
   skipped unless you tick the option.
-- **Download files…** - a remote file, a folder (with everything in it)
+- **Download files...** - a remote file, a folder (with everything in it)
   or a pattern such as `/var/log/nginx/*.log` from every host, into one
   local folder with a subfolder per host named after the connection -
   collecting logs is the typical use. Patterns are matched over SFTP,
@@ -240,7 +233,7 @@ row in the right pane. The same entries are in the right-click menu.
   them without downloading, *Skip size check* starts at once. A file
   that fails (rotated away, unreadable) does not stop the rest of that
   host. Files already in the local folder are replaced.
-- **Upload file…** - one local file or folder to every host, into a
+- **Upload file...** - one local file or folder to every host, into a
   remote directory (`~/` by default; created when missing). When a file
   is already there: *Skip it* (default), *Replace if changed* (size
   differs or yours is newer; uploaded files keep your file's time, so a
@@ -267,19 +260,19 @@ dialog back. The x button stops the transfer (after asking) and closes.
   tab. See [VNC console](Sessions-and-Transfer#vnc-console).
 - **Mark / Remove favourite**
 - **Clone connection** (single only)
-- **Export…** - opens an export modal carrying just this set of
+- **Export...** - opens an export modal carrying just this set of
   connections in TOML or JSON. See [Import / Export](Import-Export-and-Settings#import-export).
-- **Move to folder…**
+- **Move to folder...**
 - **Delete connection** (with confirm dialog listing each victim)
 
 ### Right-click on a folder
 
-- **New subfolder…**
-- **New connection here…**
-- **New local shell here…** - a local-shell connection (see below)
-- **Rename…**
-- **Move to folder…**
-- **Export folder…** - bundles the whole subtree (every nested
+- **New subfolder...**
+- **New connection here...**
+- **New local shell here...** - a local-shell connection (see below)
+- **Rename...**
+- **Move to folder...**
+- **Export folder...** - bundles the whole subtree (every nested
   folder + connection) into one TOML / JSON archive.
 - **Delete folder** (cascade, with confirm)
 
@@ -297,7 +290,7 @@ dialog back. The x button stops the transfer (after asking) and closes.
 Optional reachability dots on connection rows, so opening a folder
 shows you at a glance which hosts are up.
 
-- Enable it under **Settings → Network → Liveness probe** (off by
+- Enable it under **Settings > Liveness probe** (off by
   default). The re-probe interval (default 60s, minimum 10s) is
   configurable there.
 - With it on, a hollow ○ appears on connection rows inside folders you
@@ -314,12 +307,12 @@ shows you at a glance which hosts are up.
   one. It never brings a tunnel or bastion **up** just to probe - a host
   behind a sleeping VPN, or behind a bastion you have no live session to,
   simply shows no dot (unknown) rather than a false red.
-- A folder can opt out entirely: set **Liveness probe → Off** in the
+- A folder can opt out entirely: set **Liveness probe > Off** in the
   folder's settings (tri-state, inherited by children) for hosts you
   never want probed (for example anything that alarms on port scans).
 - **Dynamic inventory hosts** are covered by a separate toggle in the
   same Settings section ("Also probe dynamic inventory hosts"). With it
-  on, dynamic entries (Proxmox, Hetzner, Ansible, …) get the same dot,
+  on, dynamic entries (Proxmox, Hetzner, Ansible, ...) get the same dot,
   but only for entries the provider reports as **running** - a stopped
   VM keeps its provider status and isn't probed. Each entry probes with
   its folder's SSH port, network profile and jump host.
@@ -382,7 +375,7 @@ tab) are saved by their own Create / Save, not by the connection's Save.
   it fails - the editor marks it as **Password overridden**.
 - **Color tag** - picker; resolves through folder ancestors if
   unset on the connection.
-- **Icon** - Upload PNG/SVG/JPG/WebP/GIF (≤256 KB). Clears to the
+- **Icon** - Upload PNG/SVG/JPG/WebP/GIF (<=256 KB). Clears to the
   default monitor icon.
 - **Tags** - chip editor: Enter, a comma or leaving the field adds the
   tag, Backspace in an empty field removes the last one, and tags
@@ -392,7 +385,7 @@ tab) are saved by their own Create / Save, not by the connection's Save.
   Supports headings (`#` through `######`), `**bold**`, `*italic*`,
   `` `inline code` ``, fenced code blocks, `-`/`*`/`+` unordered
   lists, `1.` ordered lists, `---` horizontal rules, and
-  `[link](https://…)` links. HTTP/HTTPS links open in the system
+  `[link](https://...)` links. HTTP/HTTPS links open in the system
   browser. Use it as a mini runbook per host: what it does, who
   owns it, restart command, gotchas.
 - **Quick actions** - copy buttons for Host / User / Password /
@@ -458,7 +451,7 @@ when the tunnel failed or a forward is not listening.
 
 **VNC** - the [VNC console](#generic-vnc-your-own-hosts) settings.
 
-**Kafka** - the [Kafka](Sessions-and-Transfer#kafka) settings.
+**Services** - the [Database](Sessions-and-Transfer#databases) and [Kafka](Sessions-and-Transfer#kafka) settings. Local-shell connections have only General and Terminal; VNC is not on Android.
 
 **Advanced**
 
@@ -471,7 +464,7 @@ when the tunnel failed or a forward is not listening.
   comes from (collapsed; for debugging).
 
 A folder's editor has the same tabs (General, Connection, Terminal,
-Tunnels, Kafka, Advanced) with the settings its connections inherit, each
+Tunnels, Services, Advanced) with the settings its connections inherit, each
 in the same place as on a connection.
 
 ### Local-shell connections
@@ -488,8 +481,8 @@ icon, favourite, and open with a double-click:
   `cd ~/project && claude -c`)
 - a REPL, `docker exec -it db psql`, `kubectl exec`, mosh, anything
 
-Create one from **New local shell…** in the tree toolbar (the `+`
-terminal button), the right-click menu, or **New local shell here…**
+Create one from **New local shell...** in the tree toolbar (the `+`
+terminal button), the right-click menu, or **New local shell here...**
 under a folder. A local connection's editor is trimmed to what
 applies:
 
@@ -535,7 +528,7 @@ Useful for: hitting a new host before you've made a saved
 credential for it, testing a credential rotation, connecting as
 root just this once to fix something, etc.
 
-A matching block exists on dynamic-inventory entries (see § 10b).
+A matching block exists on dynamic-inventory entries (see section 10b).
 
 ### Empty state
 
@@ -762,7 +755,7 @@ ssh-tool can read secrets straight out of a KeePass `.kdbx` file
 instead of storing them itself. KeePass stays the source of truth -
 the file is opened **read-only** and never written to.
 
-**Register a database** in Settings → KeePass:
+**Register a database** in Settings > External secrets > KeePass:
 
 - **Source** - a local file (a **Browse** button opens a native file
   dialog so you don't type the path), or a remote file over **WebDAV**
@@ -808,7 +801,7 @@ entry does).
 - If the remote is unreachable, the last cached copy is used and you
   are told it is **stale** rather than silently authenticating with
   old data.
-- **Refresh** (in Settings → KeePass, and in the entry picker itself)
+- **Refresh** (in Settings > External secrets > KeePass, and in the entry picker itself)
   forces a pull - use it right after adding an entry in KeePass Desktop.
 - The cached file is stored encrypted (it is the original KeePass
   blob, worthless without the vault-held master).
@@ -824,11 +817,11 @@ included**. Like KeePass, the server stays the source of truth - it is
 read **only** and never written to; the secret is decrypted at connect
 time and never copied into ssh-tool's own store.
 
-**Register a server** in Settings → Bitwarden:
+**Register a server** in Settings > External secrets > Bitwarden:
 
 - **Server URL** - e.g. `https://vault.example.com`.
 - **API key** - sign-in uses an API key, not your password. On the
-  server, open **Settings → Security → Keys** and view the API key
+  server, open **Settings > Security > Keys** and view the API key
   (a client id + client secret). In ssh-tool, pick an existing API-key
   credential or click **Create** to add one inline.
 - **Master password** - sealed in ssh-tool's own vault and used only to
@@ -841,8 +834,8 @@ time and never copied into ssh-tool's own store.
 
 - Fastest: on a connection or folder, click **From Bitwarden** next to
   the Credential picker (shown once a server is registered, live - no
-  restart). The picker opens the vault as an **Organization → Collection
-  → Item** tree with a search box and a **Sync** button. Choose an item
+  restart). The picker opens the vault as an **Organization > Collection
+  > Item** tree with a search box and a **Sync** button. Choose an item
   and field, and ssh-tool creates and assigns a credential for it, filed
   under a "Bitwarden" credential folder. Bitwarden-backed credentials
   show a **shield icon** and a "bitwarden" label.
@@ -872,7 +865,7 @@ It is the simplest of the three external backends: Infisical decrypts
 - the value comes back over TLS and is read fresh on every connect,
 never copied into ssh-tool's own store.
 
-**Register a server** in Settings → Infisical:
+**Register a server** in Settings > External secrets > Infisical:
 
 - **Server URL** - e.g. `https://infisical.example.com`.
 - **API key** - sign-in uses a **machine identity** (Universal Auth). On
@@ -888,7 +881,7 @@ never copied into ssh-tool's own store.
 
 - Fastest: on a connection or folder, click **From Infisical** next to
   the Credential picker (shown once a server is registered, live - no
-  restart). The picker opens a **Project → Environment → secret** tree
+  restart). The picker opens a **Project > Environment > secret** tree
   (nested folder paths shown as a prefix on the key) with a search box.
   Choose a secret, and ssh-tool creates and assigns a credential for it,
   filed under an "Infisical" credential folder. Infisical-backed

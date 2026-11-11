@@ -40,7 +40,7 @@ Below the connection editor: **Port forwards** section. Three kinds:
 
 ### Opening things in a browser
 
-Dynamic and local forwards both have an **Open URL…** button and
+Dynamic and local forwards both have an **Open URL...** button and
 per-forward **bookmarks** - the URLs you reach through that tunnel,
 as quick-launch buttons. They appear in the forwards list, in the
 tunnel popover on a pane header, and in the quick palette.
@@ -103,7 +103,7 @@ The dedicated profile is worth choosing when two tunnels reach the same
 software on different servers: a shared cookie jar means signing into
 one signs you out of the other.
 
-Configure which browser binary is launched in **Settings → Browser
+Configure which browser binary is launched in **Settings > Browser
 launcher** (Chrome, Chromium, Firefox and Edge are all supported - pick
 the binary path). **Use a persistent browser profile** in the same
 section sets the default for SOCKS forwards that have not chosen for
@@ -218,7 +218,7 @@ launch starts on each of them.
 ### Tunnels from the terminal view
 
 You don't have to scroll back to the Connections view to toggle a
-tunnel or open a bookmark - every pane header has **Tools → Port
+tunnel or open a bookmark - every pane header has **Tools > Port
 forwards** (the Tools menu in the SSH-only toolbar group):
 
 - Opens a compact popover listing every forward configured on
@@ -279,7 +279,7 @@ connection either, since its settings flow down to those hosts.
 
 Setup, once:
 
-1. **Settings -> LLM (MCP) access** -> tick *Allow LLM (MCP) access
+1. **Settings > LLM (MCP) access** -> tick *Allow LLM (MCP) access
    to shared sessions*. This starts a local-only bridge (a unix
    socket on Linux/macOS, a loopback pipe on Windows). Nothing is
    exposed to the network.
@@ -428,7 +428,7 @@ be kept in the persistent audit log (a toggle in LLM settings).
 For a system prompt that teaches your LLM client how to use these
 tools well and safely (start with `list_sessions`, treat terminal
 output as untrusted, respect approvals, be extra careful in auto-run
-mode), click **Copy system prompt** in Settings -> LLM or the
+mode), click **Copy system prompt** in Settings > LLM (MCP) access or the
 Share-with-LLM popover, then paste it where your client keeps
 instructions: **Claude Desktop** -> Project -> *Instructions* (and
 then chat inside that project), **Claude Code** -> your `CLAUDE.md`,
@@ -449,7 +449,7 @@ Let a colleague watch - or, with your explicit approval, type into -
 a live session from a plain web browser. Nothing is installed on their
 side; they open a link and see your terminal.
 
-1. **Settings -> Sharing** -> turn on *Enable session sharing*. This is
+1. **Settings > Session sharing** -> turn on *Enable session sharing*. This is
    off by default. While it's on, the certificate fingerprint (a short
    word-code) is shown here, and you can regenerate it.
 
@@ -515,7 +515,7 @@ NetBird tailnet) without setting up a system-wide VPN. Everything runs in
 **userspace**: no TUN adapter, no admin rights, no system routes, and
 several profiles can be up at once toward different networks.
 
-Manage profiles in **Settings -> Network profiles**: the list on the
+Manage profiles in **Settings > Network profiles**: the list on the
 left holds **Plugins & proxy** (plugins, defaults, the app proxy), your profiles
 (a green dot when the tunnel is up, **via proxy** when it is reachable
 through the app proxy) and **New profile**. A profile opens on four tabs:
@@ -551,17 +551,9 @@ refresh never starts a tunnel by itself.
 
 Each profile has a mode and a pause switch:
 
-- **Always** - the first hop always dials through the tunnel; if the
-  tunnel can't come up, the connect fails (it never silently falls
-  back to a direct dial).
-- **Auto** - probe a direct dial first (short timeout); only if that
-  fails bring the tunnel up. Good for a host reachable directly when
-  you're on-site and only via VPN from elsewhere. On-site connects
-  show no VPN badge because they really went direct. While the tunnel
-  is up, connects use it straight away without the probe.
-- **Pause** - a per-profile kill switch: every connection using it
-  dials direct and the tunnel is stopped immediately. For "I'm on the
-  network, leave the VPN alone."
+- **Always** - the first hop always dials through the tunnel; if the tunnel can't come up, the connect fails (it never silently falls back to a direct dial).
+- **Auto** - probe a direct dial first (short timeout); only if that fails bring the tunnel up. Good for a host reachable directly when you're on-site and only via VPN from elsewhere. On-site connects show no VPN badge because they really went direct. While the tunnel is up, connects use it straight away without the probe. If the profile needs a plugin that is not installed, a connect that went direct says so once per profile while the app runs (click the warning to open the profile and install it); a connect the direct probe could not make fails with the same reason.
+- **Pause** - a per-profile kill switch: every connection using it dials direct and the tunnel is stopped immediately. For "I'm on the network, leave the VPN alone."
 
 ### Profiles on several machines
 
@@ -578,20 +570,7 @@ that, or crashed, counts as gone after about 100 seconds.
 
 ### Plugins
 
-NetBird, Tailscale, OpenConnect, OpenVPN and Check Point run as optional **plugins**: small
-helper programs, one per profile, kept out of the app to keep it small
-(and, for OpenConnect and Check Point, because their engines are GPL /
-AGPL licensed). Install them
-under **Plugins & proxy** on this page: each is downloaded from the
-[ssh-tool-plugins](https://github.com/fpenezic/ssh-tool-plugins)
-releases and checked against its sha256 digest before install. The card
-shows the plugin release and the engine version inside it, and an
-update is offered there (and as a status bar pill) when a newer plugin
-release is out. Downloads exist for Windows and Linux; on macOS build
-the plugin from the ssh-tool-plugins repository and put it in the
-plugins folder (`~/Library/Application Support/ssh-tool/plugins`), where
-the app finds it. The macOS build script (`scripts/macos-build.sh`)
-builds and copies the plugins you pick - see [docs/macos.md](https://github.com/fpenezic/ssh-tool/blob/main/docs/macos.md) for it and for the steps by hand.
+NetBird, Tailscale, OpenConnect, OpenVPN and Check Point run as optional **plugins**: small helper programs, one per profile, kept out of the app to keep it small (and, for OpenConnect and Check Point, because their engines are GPL / AGPL licensed). Install them under **Plugins & proxy** on this page: each is downloaded from the [ssh-tool-plugins](https://github.com/fpenezic/ssh-tool-plugins) releases and checked against its sha256 digest before install. The card shows the plugin release and the engine version inside it, and an update is offered there (and as a status bar pill) when a newer plugin release is out. Downloads exist for Windows and Linux; on macOS build the plugin from the ssh-tool-plugins repository and put it in the plugins folder (`~/Library/Application Support/ssh-tool/plugins`), where the app finds it. The macOS build script (`scripts/macos-build.sh`) builds and copies the plugins you pick - see [docs/macos.md](https://github.com/fpenezic/ssh-tool/blob/main/docs/macos.md) for it and for the steps by hand.
 
 Plugins are desktop only: Android cannot start helper processes.
 Profiles still sync to the phone, and there a plugin profile is marked
@@ -635,15 +614,9 @@ tunnel comes up with the first connection through it (a login or
 one-time code is asked as usual) and the idle stop applies after the last
 one closes. The app has to be running; the listener starts with it.
 
-A profile's networks are the routes the server pushed (from the last
-connect; a full-tunnel default route is left out), the addresses of
-connections in the tree that use it, and any **Extra networks** on its
-Proxy tab, which lists them all. On the Proxy tab **Reachable through the
-app proxy** and **Separate proxy for this VPN only** apply on the click;
-the listen address, port and extra networks wait for **Save** (with
-**Discard**, both greyed out while nothing changed). The app proxy's own
-listen address and port work the same way. Host names of those connections go to
-their profile as well and are resolved inside the VPN.
+A profile's networks are the routes the server pushed (from the last connect; a full-tunnel default route is left out), the addresses of connections in the tree that use it, and any **Extra networks** on its Proxy tab, which lists them all. On the Proxy tab **Reachable through the app proxy** and **Separate proxy for this VPN only** apply on the click; the listen address, port and extra networks wait for **Save** (with **Discard**, both greyed out while nothing changed). The app proxy's own listen address and port work the same way. A port that is already taken is refused and the proxy keeps listening where it was. Host names of those connections go to their profile as well and are resolved inside the VPN.
+
+**DNS domains.** A name in one of a profile's DNS domains goes through that profile as a name and is resolved by the VPN's DNS, so `db1.prod.example.com` reaches the host behind the VPN even though this machine cannot resolve it (or resolves it to something else). The domains are the ones the server reports - search domains from OpenConnect, OpenVPN and Check Point, OpenConnect's split-DNS domains, and NetBird's own domain and nameserver-group domains (NetBird plugin 1.7 and later), remembered from the last connect - plus any **Extra DNS domains** on the profile's Proxy tab (a WireGuard profile's are the search domains on its config's `DNS` line, which count as added by hand; Tailscale reports none, add them there). The Proxy tab lists them with where each came from. The longest domain wins (`prod.example.com` before `example.com`); a domain on two profiles goes by **When networks overlap**, then the profile that is up. A domain you added by hand beats one another profile's server reported, whatever their lengths: with `example.com` added on B and `vpn.example.com` pushed by A's gateway, `db1.vpn.example.com` goes to B until `vpn.example.com` is added by hand on A too. A server can push any domain, so this keeps the ones you set where you set them. Domains of different profiles that claim the same names are listed under the app proxy's summary as overlaps, with the profile that takes them; nothing is blocked. A connection's own host name still decides first. A short name with no dot (`db1`) that this machine cannot resolve is tried in the first profile's search domains, in order (`db1.example.com`); a short name this machine does resolve keeps going by its address. A WireGuard profile resolves names with the DNS servers in its configuration; without them only addresses work through it. A program that resolves names itself before it talks to the proxy (many JDBC drivers, `curl` with `--socks5` or a `socks5://` proxy URL; `--socks5-hostname` or `socks5h://` sends the name) sends an address instead, and that goes by the networks as before.
 
 When two profiles carry the same network (two customers that both push
 `10.0.0.0/8`, say):
@@ -658,7 +631,7 @@ When two profiles carry the same network (two customers that both push
 
 The summary names each overlap and which profile wins it, and **Which VPN
 for...** answers for one address or name, with the reason ("pinned to
-it", "priority 1", "most specific network").
+it", "priority 1", "most specific network", "domain example.com (from the gateway)").
 
 **Connections with a jump host** (under the app proxy, off until you tick
 it, as it opens every such connection to the proxy's clients):
@@ -782,12 +755,7 @@ customer's DNS knows needs an address, or an `--add-host` on the gateway.
 
 ### WireGuard profiles
 
-Paste a standard `wg-quick` config (Interface + Peer). The private key
-and any preshared keys are stored in the vault; the rest lives in the
-profile. `PostUp` / `PostDown` / `Table` lines are ignored (there is
-no system interface to script). DNS servers listed in the config
-resolve hostnames inside the tunnel; without them only IP literals
-work.
+Paste a standard `wg-quick` config (Interface + Peer). The private key and any preshared keys are stored in the vault; the rest lives in the profile. `PostUp` / `PostDown` / `Table` lines are ignored (there is no system interface to script). DNS servers listed in the config resolve hostnames inside the tunnel; without them only IP literals work. Names on the same `DNS` line are search domains, as in `wg-quick` (`DNS = 10.0.0.53, corp.example.com`): a short name like `db1` is tried as `db1.corp.example.com` first (the next domain only when that name does not exist), and the app proxy routes names in them through the profile, the same as domains added by hand. Search domains with no DNS server on the line resolve nothing in the tunnel; the profile still works by address, and the Proxy tab says they are not used.
 
 Editing shows the config back with secrets replaced by a `**KEEP**`
 placeholder - leave it to keep the stored key, or paste a new key to
@@ -814,39 +782,18 @@ installed, the NetBird option points you at the download.
 
 A NetBird profile needs three things:
 
-- **Management URL** - your NetBird control plane. Blank uses the
-  `netbird.io` cloud; for self-hosted enter the URL (a bare host like
-  `vpn.example.com` is fine - it's normalised to `https://`).
+- **Management URL** - your NetBird control plane. Blank uses the `netbird.io` cloud; for self-hosted enter the URL (a bare host like `vpn.example.com` is fine - it's normalised to `https://`).
 - **Device name** - the name this peer registers under in NetBird.
-- **Setup key** - stored as an API-token credential (the setup-key
-  picker has a **+ New** button so you don't have to leave the page).
+- **Setup key** - stored as an API-token credential (the setup-key picker has a **+ New** button so you don't have to leave the page). Pasting the whole command the dashboard shows under Peers / Clients -> Add (`netbird up --management-url ... --setup-key ...`) keeps just the key, and fills an empty Management URL from it; Settings > Setup Keys shows the key alone.
 
-**Which key.** Use a **setup key**, NOT a personal access token
-(PAT). In the NetBird dashboard: **Setup Keys -> Create Setup Key**.
-The key is a UUID (e.g. `A1B2C3D4-...`); a PAT (starting `nbp_`) is a
-different thing and will be rejected with "setup key is invalid".
+**Which key.** Use a **setup key**, NOT a personal access token (PAT). In the NetBird dashboard: **Setup Keys -> Create Setup Key**. The key is a UUID (e.g. `A1B2C3D4-...`); a PAT (starting `nbp_`) is a different thing, and ssh-tool refuses it at once - the key field says so and Create stays off, and a stored one fails the connect with that reason.
 
-- **Reusable** - use a reusable key if you sync this profile across
-  machines: each machine registers as its own separate peer (no
-  identity conflict, unlike WireGuard). A one-off key works for a
-  single machine only and is consumed after one registration.
-- **Ephemeral** - optional; an ephemeral peer is auto-removed after
-  it's offline for a while. Convenient for laptops, but the machine
-  re-registers (new peer) each time it reconnects, so pair it with a
-  reusable key.
-- **Auto-assigned group** - assign the setup key to a NetBird **group
-  that has an access policy to the hosts you need to reach**.
-  Registration alone doesn't grant access; NetBird's policies decide
-  what the peer can talk to. If SSH through the tunnel connects but
-  times out reaching the target, the peer is almost certainly not in a
-  group with a policy to that host.
-- **Expiration** - set a sensible expiry; an expired key stops new
-  registrations (existing peers keep working).
+- **Reusable** - use a reusable key. The plugin keeps no NetBird identity between runs, so each connect registers the machine as a peer again, under its device name and into the key's groups; a one-off key works for the first connect only. A synced profile then runs on every machine, each its own peer (no identity conflict, unlike WireGuard).
+- **Ephemeral** - recommended with it: an ephemeral peer is removed after it has been offline for a while, so the peers of earlier connects do not pile up.
+- **Auto-assigned group** - assign the setup key to a NetBird **group that has an access policy to the hosts you need to reach**. Registration alone doesn't grant access; NetBird's policies decide what the peer can talk to. If SSH through the tunnel connects but times out reaching the target, the peer is almost certainly not in a group with a policy to that host.
+- **Expiration** - an expired key stops new registrations, and since every connect is one, it stops this profile's next connect too (a tunnel that is up keeps working); set an expiry you will renew, or none.
 
-Each machine keeps its NetBird registration state locally (under the
-data dir); it is not synced, which is what lets each machine be its
-own peer. Deleting the profile removes that state and the peer stops
-checking in.
+The profile syncs, the registration does not: each machine registers itself. Its NetBird DNS state lives under the data dir, and deleting the profile removes it.
 
 For a full step-by-step (which key, groups, access policies, common
 errors) see **`docs/netbird-setup.md`**.
@@ -870,7 +817,7 @@ A Tailscale profile needs three things:
   (pre-filled from your machine's hostname). Tailscale lower-cases it
   and MagicDNS exposes it as `<hostname>.<tailnet>.ts.net`.
 - **Auth key** - stored as an API-token credential. In the Tailscale
-  admin console: **Settings -> Keys -> Generate auth key**. The key
+  admin console: **Settings > Keys -> Generate auth key**. The key
   starts with `tskey-auth-`.
 
 **Which key.** Use a **reusable** auth key if you sync this profile
@@ -1074,7 +1021,7 @@ option that needs one of them.
 For when you want to see traffic on a remote interface without
 juggling a second terminal.
 
-Open it via **Tools → Packet capture** in the pane header.
+Open it via **Tools > Packet capture** in the pane header.
 
 What happens:
 
@@ -1206,7 +1153,7 @@ expandable row with a one-line summary plus a key/value table.
 | **SSH** | 22 | Plaintext banner (client/server software version) on the first packet of each side |
 | **NTP** | 123 | Mode (client/server/control), version, stratum |
 | **SNMP** | 161, 162 | Version (v1/v2c/v3), community string, PDU tag (Get/Set/Trap) |
-| **LDAP** | 389 | Op tag (bindRequest, searchRequest, …) + messageID |
+| **LDAP** | 389 | Op tag (bindRequest, searchRequest, ...) + messageID |
 | **SMB** | 445 | SMB1 vs SMB2/3 (or encrypted), command name |
 | **MQTT** | 1883, 8883 | Packet type, PUBLISH topic, CONNECT protocol version |
 | **CWMP / TR-069** | 7547 | RPC method (Inform, GetParameterValues(Response), SetParameterValues, Download, ...), Inform device identity (manufacturer, OUI, product class, serial) + event codes, and the first few ParameterValueStruct Name/Value pairs |
@@ -1246,7 +1193,7 @@ Limits:
 ## Live log tail
 
 Stream a remote log while you keep working in the terminal. Open it
-via **Tools → Log tail** in the pane header (next to Packet capture).
+via **Tools > Log tail** in the pane header (next to Packet capture).
 
 Pick a source in the start form:
 
@@ -1309,7 +1256,7 @@ For when you need to hit an HTTP endpoint that's only reachable from
 inside the remote network - or you just want a quick request panel
 without leaving the app.
 
-Open it via **Tools → HTTP / SOAP request** in the pane header.
+Open it via **Tools > HTTP / SOAP request** in the pane header.
 
 What you can do:
 

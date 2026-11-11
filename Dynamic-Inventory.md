@@ -12,8 +12,8 @@ runs through the standard SSH layer.
 
 ### Creating a dynamic folder
 
-- Right-click a parent folder (or empty tree area) → **New dynamic
-  subfolder…** Pick a provider, fill in the config, save.
+- Right-click a parent folder (or empty tree area) > **New dynamic
+  subfolder...** Pick a provider, fill in the config, save.
 - Required: an **API token credential** stored in the vault. The
   folder editor has an inline "+ New token credential" form so you
   don't have to switch tabs.
@@ -36,7 +36,7 @@ load-bearing.
 
 **DigitalOcean.** API token credential + hostname source
 (name / public IPv4 / private VPC IPv4). Read-scope token from
-Cloud → API → Tokens & Keys is enough. Droplet `tags` map straight
+Cloud > API > Tokens & Keys is enough. Droplet `tags` map straight
 to the filter tag vocabulary.
 
 **Linode (Akamai Cloud Compute).** API token credential + hostname
@@ -66,7 +66,7 @@ SDK dependency.
 **Ansible static inventory.** Reads a local `.ini` or `.yml`
 inventory file (format auto-detected by extension). Config:
 
-- **Inventory file path** - absolute path; **Browse…** button
+- **Inventory file path** - absolute path; **Browse...** button
   opens a native file picker.
 - **Host pattern** / **Group pattern** - optional fnmatch globs
   (`web*`, `prod_*`).
@@ -93,7 +93,7 @@ matches tags too. Folder structure stays **flat** (every host as
 a single entry); we don't mirror Ansible's DAG.
 
 Per-connect overrides via the entry's detail pane
-(**Use different credential…**): credential, username, password,
+(**Use different credential...**): credential, username, password,
 **jump host** (`[user@]host[:port]` - replaces the entire
 parsed chain) and **jump credential** (one-off override of the
 folder-level picker). All fields reset after Connect.
@@ -107,15 +107,15 @@ folder-level picker). All fields reset after Connect.
 
 - **Globe icon** instead of folder.
 - Folder name + icon tinted **teal** so dynamic folders stand out.
-- **Provider pill** (`proxmox` / `hetzner` / `ansible` / …) inline
+- **Provider pill** (`proxmox` / `hetzner` / `ansible` / ...) inline
   next to the name.
 - **Red `!` dot** when the last refresh errored - hover for the
   message.
 - Tooltip on the name shows provider + "refreshed Nm ago" + last
   error if any.
 - Count badge shows cached entry count (or hidden if empty).
-- **Per-entry icon** based on kind: VM → Monitor, LXC → Box,
-  host / server → Server tower. Consistent across the tree,
+- **Per-entry icon** based on kind: VM -> Monitor, LXC -> Box,
+  host / server -> Server tower. Consistent across the tree,
   Ctrl+K palette, and the detail-pane header.
 
 ### Inspecting an entry
@@ -139,7 +139,7 @@ local DB.
   - AWS EC2: instance id, public / private IPv4, public DNS.
 - Tags / labels row.
 - **Live load bars** (CPU / Memory / Disk) for Proxmox, colour-
-  coded green<60 / yellow<85 / red≥85. Hetzner doesn't expose live
+  coded green<60 / yellow<85 / red>=85. Hetzner doesn't expose live
   load on the `/servers` endpoint, so the section is hidden.
 - Collapsible **Raw provider payload** with the JSON for everything
   not covered above.
@@ -167,18 +167,18 @@ local DB.
   switches to a bulk view showing the count and two actions:
   - *Connect all* opens one terminal tab per selected entry in
     parallel.
-  - *Batch exec…* runs a single command across the whole selection
+  - *Batch exec...* runs a single command across the whole selection
     and shows per-host stdout / stderr / exit in a single modal
     (same component the regular multi-connection batch panel
     uses; results expanded by default).
-- The Batch exec modal also has a **Load snippet…** picker so you
+- The Batch exec modal also has a **Load snippet...** picker so you
   can pull a saved global snippet straight into the command
   field before pressing Run.
 
 ### One-shot credential / username / password override
 
 Same gesture as on regular connections: **Use different
-credential…** next to Connect opens an inline block with three
+credential...** next to Connect opens an inline block with three
 independent override fields. Resets after the next press; nothing
 persists. Useful for hitting a fresh dynamic host with a
 different identity without editing the folder's inherited
@@ -187,14 +187,14 @@ credential.
 ### Refresh behaviour
 
 - The folder refreshes on its configured interval (default 60s).
-- Manual refresh via right-click → **Refresh now** or the button
+- Manual refresh via right-click > **Refresh now** or the button
   in an entry's detail pane.
 - A refresh error leaves the previous entries cached (last good
   state) and surfaces the error via the red `!` dot.
 
 ### Editing the config
 
-Right-click a dynamic folder → **Edit dynamic config…** Same form
+Right-click a dynamic folder > **Edit dynamic config...** Same form
 as creation. Changing the refresh interval restarts the timer.
 
 ### Pinning a dynamic host as a permanent connection
@@ -203,7 +203,7 @@ Some hosts in a dynamic inventory don't really need to be
 dynamic - they don't move, you've got custom notes for them, and
 you want them to survive even if the API token gets revoked or
 the provider rotates the IP. Click the host in the tree to open
-the detail pane, then **Pin as connection…**. The host becomes
+the detail pane, then **Pin as connection...**. The host becomes
 a real connection inside the same folder (any per-attempt
 credential override you picked becomes the new connection's
 default credential; Ansible vars like `ansible_user` and the
@@ -220,7 +220,7 @@ ghost.
 When the source of truth stops changing - you got handed a
 one-off Ansible inventory, or you're retiring an API token but
 want to keep the snapshot - open the dynamic folder editor and
-click **Convert to static…**. Every cached host becomes a
+click **Convert to static...**. Every cached host becomes a
 regular connection in the folder, the provider link is dropped,
 the refresh timer stops, and the folder behaves like any other
 folder you created by hand. **Irreversible** from the UI; existing
