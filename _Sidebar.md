@@ -4,6 +4,7 @@
 - [Installation](Installation)
 - [FAQ](FAQ)
 - [Getting started](Getting-Started)
+- [How-to recipes](How-To)
 - [Connections & credentials](Connections-and-Credentials)
 - [Sessions & transfer](Sessions-and-Transfer)
 - [Networking & tunnels](Networking-and-Tunnels)

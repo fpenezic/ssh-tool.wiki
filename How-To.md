@@ -1,4 +1,8 @@
-# How To
+# How-to recipes
+
+![A folder's Services tab with the database and Kafka set to read-only](https://raw.githubusercontent.com/fpenezic/ssh-tool/main/docs/howto/services-readonly.png)
+
+*Step by step through jobs that touch several parts of the app: VPN and jump hosts, read-only production data, CI through customer VPNs, migrating, password managers, two computers, sharing a session.*
 
 <a id="how-to"></a>
 ## How-to
