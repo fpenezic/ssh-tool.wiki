@@ -102,21 +102,14 @@ Export...** opens the same modal pre-loaded with just that connection
 bundles every connection under that folder, recursively. The
 archive's internal folder structure is preserved.
 
-**Strip toggles** in the export modal control what gets included:
+**What goes in the export**: ticked means included.
 
-- **Notes** - drop per-connection free text (commonly holds
-  internal docs / ticket numbers / owner contacts).
-- **Tags** - clear connection + credential labels so the recipient
-  doesn't inherit your local taxonomy.
-- **Color tag** - clear folder + connection color overrides.
-- **Custom icons** - drop the embedded icon images (they otherwise
-  travel in the archive and are deduplicated by content on import);
-  recipients get default icons.
-- **Convert credential override to inherit** (on by default when
-  credentials aren't included) - rewrites each connection's
-  `auth_ref` override to `nil` so on import the connection falls
-  back to its folder's credential. Keeps imports usable when the
-  recipient supplies their own folder-level credentials.
+- **Notes** - per-connection free text (often internal docs, ticket numbers or owner contacts).
+- **Tags** - connection and credential labels; untick so the recipient does not inherit your local taxonomy.
+- **Color tags** - folder and connection colour overrides.
+- **Custom icons** - the embedded icon images (deduplicated by content on import); without them recipients get default icons.
+- **Local-shell connections** - off by default: telnet, serial, claude and other local shells are tied to this machine.
+- **A connection's own credential link** - off by default when credentials are not included: the connection's `auth_ref` override is dropped, so on import it uses its folder's credential, which the recipient sets themselves.
 
 ### Import archive
 
@@ -133,13 +126,9 @@ Three ways to load an archive:
 
 Options:
 
-- **Import into** - pick a target folder. Root folders and
-  root-level connections from the archive land under the chosen
-  folder; nested structure inside the archive is preserved
-  relative to that root. Clear to import at root (default).
-- **On conflict**: Skip (default, keep existing rows by id),
-  Rename (append " (imported)" to the new row), or Overwrite
-  (replace by id).
+- **Import into** - pick a target folder. Root folders and root-level connections from the archive land under the chosen folder; nested structure inside the archive is preserved relative to that root. Clear to import at root (default). If the chosen folder (or one above it) sets a credential, imported connections without their own use it for the hosts the archive names; the dry run warns about that.
+- **On conflict**: Skip (default, keep existing rows by id), Rename (append " (imported)" to the new row), or Overwrite (replace by id). The dry run lists every connection an overwrite would point at a different host or port, since such a row keeps its saved password unless the archive restores one.
+- **Link to existing credentials** - off by default. With it off, the archive's own references cannot reach what is already in your store (apart from what the **Import into** folder passes down, see above): a reference to one of your credentials (login, jump host, TOTP, Kafka or database) is dropped and the item inherits instead (the dry run lists those credentials); a jump hop through one of your hosts is cleared, since that host would log in with its saved credentials; an archive folder matching one of yours that passes a credential down is imported as a new folder instead of merged; and Overwrite leaves alone every connection or folder of yours that holds or passes down credentials (a credential reference, a saved SSH or VNC password, or a connection like that below the folder), importing the archive's version as a new row. Turn it on to re-import your own export; leave it off for an archive from someone else, which could otherwise point a host it adds at one of your saved passwords or API tokens.
 - **Passphrase** - required only if the archive carries an
   encrypted credentials block.
 - **Dry-run** - see what would happen before applying.

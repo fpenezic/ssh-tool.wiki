@@ -101,8 +101,8 @@ Goal: let someone (or an LLM client such as Claude Code) see a live session, wit
 
 1. Settings > **Session sharing** > turn on *Enable session sharing*.
 2. Right-click the tab > **Share to browser**. Pick the tabs, **read-only** or **full control**, whether they see the existing scrollback, and the network interface.
-3. Send the link, and the word-code separately (phone or chat). Their browser warns about the self-signed certificate; that is expected.
-4. When they open it, you get a prompt with their address and the word-code: compare the code with them, then **Allow**. The status bar lists guests; kick one or stop all sharing from there.
+3. Send the link, and the certificate fingerprint separately (phone or chat). Their browser warns about the self-signed certificate; they can check its SHA-256 against the fingerprint in the certificate details before continuing.
+4. When they open it, their page shows a join code and you get a prompt with their address and a code: allow only if the code they read to you matches. The status bar lists guests; kick one or stop all sharing from there.
 
 **An LLM client (MCP):**
 

@@ -344,9 +344,7 @@ What the LLM can do:
   (they can edit files or run commands); add them to the allowlist if
   you want them auto-run. The Gather facts custom column uses the same
   list.
-- **type_into_terminal** - on approval, types text into your live
-  terminal **without pressing Enter**, so you review it and submit it
-  yourself.
+- **type_into_terminal** - on approval, types text into your live terminal **without pressing Enter**, so you review it and submit it yourself. Text with a newline or any other control character is refused, so it can never submit or rewrite the line for you.
 - **list_files / read_file** - browses directories and reads files over
   SFTP instead of shelling out to ls and cat. Same gate as those
   commands (read-run, no prompt), but exact sizes and binary files
@@ -449,9 +447,7 @@ Let a colleague watch - or, with your explicit approval, type into -
 a live session from a plain web browser. Nothing is installed on their
 side; they open a link and see your terminal.
 
-1. **Settings > Session sharing** -> turn on *Enable session sharing*. This is
-   off by default. While it's on, the certificate fingerprint (a short
-   word-code) is shown here, and you can regenerate it.
+1. **Settings > Session sharing** -> turn on *Enable session sharing*. This is off by default. While it's on, the certificate fingerprint is shown here, and you can regenerate it.
 
 2. **Right-click a tab -> "Share to browser".** In the dialog you pick:
    - **which tabs** to share (defaults to the current one - it's a
@@ -465,17 +461,9 @@ side; they open a link and see your terminal.
      (8443 by default; if it's in use the share falls back to a free
      one).
 
-3. You get a **link and a word-code** (like `cobalt-otter-viola-medley`).
-   Send the link to your guest, and send the word-code separately (by
-   phone or chat, not in the same message). When they open the link
-   their browser will warn about the self-signed certificate - that's
-   expected; they continue past it.
+3. You get a **link and the certificate fingerprint** (the start of its SHA-256). Send the link to your guest, and send the fingerprint separately (by phone or chat, not in the same message). When they open the link their browser warns about the self-signed certificate - that's expected. Before continuing past it they can open the certificate details (the padlock or "Not secure" in the address bar) and check that its SHA-256 starts with what you sent; that is what proves nobody sits between them and you.
 
-4. When the guest connects, **you get a prompt** showing their IP address
-   and the word-code. Read the code back with them out-of-band; if it
-   matches, allow them in. A leaked link is worthless without this - no
-   session is streamed until you click Allow. The prompt flashes the
-   taskbar and pops a notification if the app is in the background.
+4. When the guest connects, their page shows a **join code** (four words like `cobalt-otter-viola-medley`) and **you get a prompt** with their IP address and the same code. Every connection gets its own code. Ask the guest to read theirs out and allow only the prompt that matches: if someone else opened the link, their prompt shows a different code. No session is streamed until you click Allow. The prompt flashes the taskbar and pops a notification if the app is in the background.
 
 5. While a guest is attached you see a marker on the tab; a **full-control
    guest** is shown loudly (a red banner across the top). The status-bar
@@ -487,16 +475,7 @@ side; they open a link and see your terminal.
 to a share all follow through to the guest; the guest can follow your
 active tab or click around on their own ("Follow host" re-syncs).
 
-**Security model.** The connection is encrypted with a self-signed
-certificate whose fingerprint is the word-code you compare - that
-comparison, plus your per-guest approval, is what authenticates the
-session (the browser cert warning is not). Read-only is enforced on the
-backend, not just hidden in the UI. Both machines must be able to reach
-each other: use it on a LAN or over your existing WireGuard / NetBird /
-Tailscale profile. There is no cloud relay. Local shells are shareable
-too, not just SSH sessions. Optionally, guest keystrokes can be recorded
-to the audit log (off by default - the audit log is plaintext and a
-controlling guest's keystrokes can include passwords).
+**Security model.** The connection is encrypted with a self-signed certificate. Two checks authenticate it, and the browser's certificate warning is neither: the guest compares the certificate's SHA-256 in their browser with the fingerprint you sent them (this detects someone intercepting the connection), and you allow only the request whose join code the guest reads to you (this tells your guest apart from anyone else holding the link). The words and codes shown on the guest page arrive over the connection itself, so on their own they cannot prove it is not intercepted. Read-only is enforced on the backend, not just hidden in the UI. Both machines must be able to reach each other: use it on a LAN or over your existing WireGuard / NetBird / Tailscale profile. There is no cloud relay. Local shells are shareable too, not just SSH sessions. Optionally, guest keystrokes can be recorded to the audit log (off by default - the audit log is plaintext and a controlling guest's keystrokes can include passwords).
 
 ### Quick palette shortcut
 
@@ -736,17 +715,7 @@ tab): its own port and password and its own gateway command
 (`sshtool-gw-<profile>`), for a container that must stay apart from the
 other customers, overlapping address ranges included.
 
-**A login that does not finish waits for you.** A program that reaches a
-VPN through a proxy (the app proxy or a profile's own) brings the tunnel
-up when it needs it, and logs in with the stored credentials. When that
-login does not finish (a second factor left unanswered, a Duo push nobody
-approved, a prompt that timed out or was cancelled), the next connection
-does not start another one: each would be a new push on your phone, and a
-database tool that keeps retrying would send one every couple of minutes.
-Connections through the proxy are refused at once instead, and a
-notification asks you to press **Connect** on the profile. Connect, or any
-connection you open in the app through the profile, logs in again; once
-the tunnel is up the proxy serves everything as before.
+**A login that does not finish waits for you.** Some connections bring a VPN up on their own, with nobody at the screen: a program that reaches it through a proxy (the app proxy or a profile's own), a Kafka or Database tab that reconnects after the VPN dropped, a kept-up tunnel retrying or starting by itself at launch. They log in with the stored credentials. When such a login does not finish (a second factor left unanswered, a Duo push nobody approved, a prompt that timed out or was cancelled), the next background try does not start another one: each would be a new push on your phone or a new prompt, and a client that keeps retrying would ask every couple of minutes, all night. Those connections are refused at once instead, and a notification asks you to press **Connect** on the profile. Connect, or any connection you open in the app through the profile, logs in again; once the tunnel is up everything resumes as before.
 
 Docker Desktop reaches a proxy on `127.0.0.1` through
 `host.docker.internal`; a Linux Docker host needs the proxy on the
