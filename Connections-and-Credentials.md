@@ -67,7 +67,9 @@ A live search bar above the tree filters by connection name, hostname or tag (ca
 
 Above the tree, a **tag filter** row exposes every distinct tag
 across your connections. Click a tag to filter the tree to entries
-that wear it.
+that wear it. The row starts folded (its header shows how many filters
+are active); once you open it, it stays open across restarts until you
+fold it again.
 
 Below the tags are pills derived from the connections themselves:
 **Role** (`bastion` - other chains jump through it; `behind-bastion` -
@@ -398,23 +400,7 @@ tab) are saved by their own Create / Save, not by the connection's Save.
 
 **Connection**
 
-- **Path** - the route as it will be dialled: this computer, the
-  network profile the first hop goes through (a dashed card in the VPN
-  colour, with its kind, up / down / paused and "auto" when it is used
-  only if the host is not reachable directly), each jump hop with its
-  connection's icon, then this host. The line under it says where the
-  chain and the network come from: this connection, a folder, or - when
-  the connection sets no network itself - the bastion that supplies the
-  first hop, whose network profile the first hop then uses. Clicking
-  the network card jumps to the **Network** setting. **Edit chain** opens the editor: one row per hop, in connect
-  order. A hop is either **Manual** (hostname, port, user, credential)
-  or a **Saved connection**: any saved connection or any host of an
-  inventory folder. A saved-connection hop reads the bastion's address,
-  user, credential and its own jump chain at connect time, so changing
-  the bastion once changes every chain through it; an inventory host
-  follows its address from the last refresh. A bastion inside the
-  folder it is the jump host for connects directly. If the bastion is
-  deleted, or drops out of its inventory, the connect says so.
+- **Path** - the route as it will be dialled: this computer, the network profile the first hop goes through (a dashed card in the VPN colour, with its kind, up / down / paused and "auto" when it is used only if the host is not reachable directly), each jump hop with its connection's icon, then this host. The line under it says where the chain and the network come from: this connection, a folder, or - when the connection sets no network itself - the bastion that supplies the first hop, whose network profile the first hop then uses. Clicking the network card jumps to the **Network** setting. **Edit chain** opens the editor: one row per hop, in connect order. A hop is either **Manual** (hostname, port, user, credential) or a **Saved connection**: any saved connection or any host of an inventory folder. A saved-connection hop reads the bastion's address, user, credential and its own jump chain at connect time, so changing the bastion once changes every chain through it; an inventory host follows its address from the last refresh. A bastion inside the folder it is the jump host for connects directly. If the bastion is deleted, or drops out of its inventory, the connect says so. A hop with no host (added and left blank, or a bastion an import could not link) shows in red as **empty hop** in the Path and in the editor; saving from the editor refuses it, and connecting stops and names the hop instead of dialling this machine.
 - **Network** - route the first SSH hop through a network profile
   (VPN), or Direct.
 - **Auto-reconnect** - On / Off / Inherit. When on, sessions that
@@ -809,6 +795,8 @@ entry does).
 Decrypted databases live in memory only and are **wiped the moment the
 vault locks**, exactly like the vault's own secrets.
 
+**On several machines**: the databases you register stay on each machine (paths differ), while credentials travel with profile sync. A credential made on another machine uses the database registered here that holds its entry. A master password or key file that is not stored on this machine is reported as such, with a pointer to Settings > External secrets, not as a locked vault.
+
 ### Vaultwarden / Bitwarden servers
 
 ssh-tool can also read secrets straight out of a self-hosted
@@ -829,6 +817,8 @@ time and never copied into ssh-tool's own store.
   shown again, and never sent to the server.
 - **Network profile** (optional) - if the server is only reachable over
   a VPN, choose a **WireGuard** profile to dial the sync through.
+
+**Shared catalogs**: a catalog placeholder that names a Bitwarden item is mapped to your own registered server as soon as you add or sync that server (with several servers, the one whose vault holds the item); there is nothing to bind by hand.
 
 **Reference an item** the same two ways as KeePass:
 
@@ -855,6 +845,8 @@ moment the vault locks.
 
 Sign-in is API-key only (no email/password or interactive 2FA login),
 and the server needs a certificate your OS trusts.
+
+**On several machines**: server registrations stay on each machine, while credentials travel with profile sync. A credential made on another machine uses the server registered here that holds its item, even when that server was registered separately. A master password that is not stored on this machine is reported as such, not as a locked vault.
 
 ### Infisical servers
 
@@ -900,6 +892,8 @@ memory and is dropped the moment the vault locks.
 
 Sign-in is Universal-Auth (API key) only, and the server needs a
 certificate your OS trusts.
+
+**On several machines**: server registrations stay on each machine, while credentials travel with profile sync. A credential made on another machine is read from the Infisical servers registered here; the first that returns the secret is used (and asked first next time). With no server reachable, the last value seen is used and marked stale, as above.
 
 <a id="color-tags"></a>
 ## Color tags and visual cues

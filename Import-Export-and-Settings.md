@@ -143,7 +143,7 @@ to root with a warning.
 <a id="settings"></a>
 ## Settings
 
-The side-nav groups the panels as the app does: **General**, **Terminal**, **Connections**, **Security**, **Data**, **Integrations** and **Diagnostics**; the headings below are `Group > Section`. The last-opened section persists as `settings_active_section`, and every section can be found by name in the command palette (`>`). A switch, tick box or choice takes effect on the click. Text fields (addresses, ports, paths, server settings) wait for **Save**, which is greyed out until something changed, with **Discard** and an "Unsaved changes" marker next to it. A network profile with unsaved changes asks Save / Discard / Stay before another profile opens.
+The side-nav groups the panels as the app does: **General**, **Terminal**, **Connections**, **Security**, **Data**, **Integrations** and **Diagnostics**; the headings below are `Group > Section`. Settings opens on the last-opened section (persisted as `settings_active_section`), the first time on **Appearance**, and every section can be found by name in the command palette (`>`). A switch, tick box or choice takes effect on the click. Text fields (addresses, ports, paths, server settings) wait for **Save**, which is greyed out until something changed, with **Discard** and an "Unsaved changes" marker next to it. A network profile with unsaved changes asks Save / Discard / Stay before another profile opens.
 
 ### General > Appearance
 
@@ -170,6 +170,12 @@ The side-nav groups the panels as the app does: **General**, **Terminal**, **Con
 - **Close to tray** - the close button hides the window into the tray instead of quitting; use **Quit** from the tray menu to exit. Saved as `close_to_tray`. SSH sessions and port forwards keep running while hidden. Without it, closing the window with a session alive asks first. Tray options do not apply on macOS (minimising goes to the Dock, and the menu-bar icon offers Show window / Quit). On Linux the tray icon needs StatusNotifier support; stock GNOME needs the AppIndicator extension, and without a visible tray icon close-to-tray makes the window hard to get back.
 - **Tray icon** - a click shows or hides the window. The right-click menu has **Show window**; **VPN profiles** and **Tunnels**, each ticked while it runs, where a click starts or stops it without opening the window (a failure comes back as a notification); **Favorites** and **Recent** (the last 10 connected, favorites left out - the same lists as Quick access above the tree), where a click opens the window and connects like a double-click in the tree; **Lock vault**; and **Quit**, which asks first when sessions are open. Empty submenus are left out.
 - **Startup: Reopen last session** - **Ask** (default) offers to reconnect the tabs that were open at the last quit once the vault unlocks, **Always** does it without asking, **Never** starts empty (the last session is still remembered). SSH connections, inventory hosts and local shells come back with their titles, tab groups and split panes; quick connects and VNC consoles do not. A pane that cannot reconnect is dropped and its split closed.
+
+### General > Notifications
+
+- **Desktop notifications** - the master switch for OS notifications (saved as `notifications_enabled`, on by default). Off silences every kind below.
+- One switch per kind, each on by default (saved as `notify_<kind>`): **Connection prompts** (a host key to confirm, a username, a password or code, a VPN login that did not finish), **LLM (MCP) approvals** (a command to approve, connections or a facts run the LLM prepared), **Session sharing** (a guest waiting to join), **Programs in the terminal** (OSC 9 / 777 from a program, such as Claude Code waiting for your input) and **Updates** (a new version, once per version).
+- Except for updates, a notification shows only while the app is in the background. The taskbar flash for a prompt does not depend on these switches. A failed start or stop from the tray menu answers only to the master switch.
 
 ### General > Updates
 
@@ -312,14 +318,15 @@ See [Share a session with an LLM (MCP)](Networking-and-Tunnels#llm-mcp) and *Sha
 
 Per-user, no administrator rights.
 
-- **Install to ...** - when ssh-tool runs from somewhere it is not installed (a download folder), copies it to the per-user install location and creates the Start menu / applications menu entry; it stays updatable from inside the app. **Replace the installed copy** when another copy is installed; **Don't offer this at startup**; **Remove desktop integration** deletes the entry, icon and copy (connections, credentials and settings are not touched).
+- **Install to ...** - when ssh-tool runs from somewhere it is not installed (a download folder) - offered at startup once the tree has a connection or a catalog (not while it is empty, as on the first start right after the vault is created) - copies it to the per-user install location and creates the Start menu / applications menu entry; it stays updatable from inside the app. **Replace the installed copy** when another copy is installed; **Don't offer this at startup**; **Remove desktop integration** deletes the entry, icon and copy (connections, credentials and settings are not touched).
+- **Unattended install (Intune and other deployment tools)**: `ssh-tool.exe --install` does the same per-user install without a window and exits with 0 (done) or 1 (failed, with the reason on the console); `--quiet`, `/quiet` and `/S`, which deployment tools often add, are accepted and change nothing (it never asks anything); add `--no-url-handler` to leave the `ssh-tool://` link handler alone (neither registered nor re-pointed). On Windows it also registers that handler (catalog "Open in ssh-tool" links) and an entry in Installed apps (HKCU, version in `DisplayVersion`, kept current by in-app updates). Running it with a newer exe upgrades in place. `ssh-tool.exe --uninstall` removes the copy, the Start menu entry, the Installed apps entry and the link handler; connections, the vault and settings stay. For Intune: a Win32 app with install command `ssh-tool.exe --install`, uninstall command `ssh-tool.exe --uninstall`, install behaviour **User**, and as detection rule the file `%LOCALAPPDATA%\Programs\ssh-tool\ssh-tool.exe` or the registry value `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\ssh-tool` `DisplayVersion`. On Linux the same two options install into `~/.local/bin` with the applications menu entry.
 - **File manager** - adds **Open in ssh-tool** to the right-click menu on directories: Windows Explorer (folder and folder background), KDE Dolphin and the GNOME Nautilus Scripts submenu. It opens the default local shell as a tab already in that directory. Not on macOS yet. It runs `ssh-tool --open-dir <path>`, which also works from scripts.
 - **Links** - binds `ssh-tool://` links to this app, so "Open in ssh-tool" buttons on a web page or in another tool launch it.
 - A registration that points at a different copy of ssh-tool than the one running is flagged, with a button to re-register it here.
 
 ### Diagnostics > Logs, Diagnostics > About
 
-**Logs** is a live tail of backend log lines (the last 2000); the persistent `app.log` rotates at 5 MiB and keeps the last 3. See [Logs](#logs). **About** shows the version, commit, schema, platform, installed plugins, data and log locations and the bundled components.
+**Logs** is a live tail of backend log lines (the last 2000); the persistent `app.log` rotates at 5 MiB and keeps the last 3. See [Logs](#logs). **About** shows the version, commit, schema, platform, installed plugins, data and log locations and the bundled components. Its links open the GitHub repository, the issue tracker, the user guide, this version's release notes, the website, the VPN plugin releases and **Report a security issue** (a private report to the maintainer, not a public issue).
 
 <a id="logs"></a>
 ## Logs

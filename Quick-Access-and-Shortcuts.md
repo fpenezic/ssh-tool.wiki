@@ -76,9 +76,7 @@ tunnel, launches the isolated browser at the bookmark URL.
 | **F2** | Rename the selected connection or folder in the tree, in place |
 | **Esc** | Close Quick palette (a typed query is cleared first) / modal / context menu |
 
-A `?` button next to the top-nav Search opens an in-app cheat sheet
-listing every shortcut and mouse gesture - same content as this
-table but reachable without leaving the app.
+The `?` button next to the top-nav Search opens **Help**: links to this user guide, the release notes and the issue tracker, and a cheat sheet of every shortcut and mouse gesture (the same as this table).
 
 ### Terminal tab navigation
 

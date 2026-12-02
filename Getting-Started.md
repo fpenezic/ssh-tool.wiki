@@ -24,6 +24,8 @@ Two paths:
   that protects the vault.
 - **Unlock vault** (subsequent runs) - type the same passphrase.
 
+After the vault, the tree is empty and offers three ways to start: **New connection**, **Import from another tool** (Settings -> Import) and **Connect a team catalog** (Settings -> Catalogs, see [Shared catalogs](Shared-Catalogs#shared-catalogs)).
+
 Optional: **Remember on this machine** sets up the auto-unlock sidecar: a machine-bound file next to the vault (sealed with DPAPI on Windows, keyed to the machine id elsewhere; no OS keychain is used). The next launch skips the prompt.
 
 The vault file lives outside the SQLite DB so the encrypted secrets
