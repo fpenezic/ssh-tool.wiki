@@ -276,6 +276,7 @@ see [Connection editor](#connection-editor)) are off limits in every
 LLM tool: not listed, not opened, not changed, not used as a jump host.
 The LLM cannot change a folder that is sensitive or holds a sensitive
 connection either, since its settings flow down to those hosts.
+**Disabled** connections, folders and inventory hosts get the same treatment, so the LLM never sees a host you parked and cannot enable it again; only you can, in the app.
 
 Setup, once:
 
