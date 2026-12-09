@@ -31,7 +31,7 @@ Tips: set the chain on the folder instead of the connection when every host ther
 Goal: look at the production PostgreSQL and Kafka that listen on `127.0.0.1` of `db1.example.com`, without port forwards and without any chance of writing.
 
 1. **The login.** Credentials > `+` > **Password**, with the database user as the default username. (A KeePass, Bitwarden or Infisical credential works too.)
-2. **Mark production.** On the `prod` folder: **General > Sensitive** = **Yes**. The LLM (MCP) cannot touch anything under it, and statements that change data ask first.
+2. **Mark production.** On the `prod` folder: **General > Sensitive** = **On**. The LLM (MCP) cannot touch anything under it, and statements that change data ask first.
 3. **Read-only for the whole folder.** In the `prod` folder editor, **Services**: turn the database switch on, **Engine** = PostgreSQL, **Login** = the credential, **Writes** = **Read-only**. For Kafka, below it: turn Kafka on, **Bootstrap servers** `127.0.0.1:9092`, **Writes** = **Read-only**. Save. Hosts under the folder inherit it; a host without a database turns its own switch off.
 
    ![A folder's Services tab: PostgreSQL and Kafka on, both with Writes set to Read-only](https://raw.githubusercontent.com/fpenezic/ssh-tool/main/docs/howto/services-readonly.png)
@@ -77,6 +77,8 @@ Goal: keep secrets in the password manager you already use; ssh-tool reads them 
 2. **Pick an entry.** On a folder or connection, next to **Credential**, click **From KeePass** (or **From Bitwarden** / **From Infisical**) and choose the entry and field: the password, a custom field with a private key, or an attachment. ssh-tool creates a credential that points at it and assigns it.
 3. **One-time codes.** If the server also asks for a verification code and the entry has a TOTP, set **One-time code from** on the folder or connection to that item. The password answers the password question and the TOTP the code question.
 4. **Connect.** The secret is read at that moment; a remote database that cannot be fetched uses its last copy and says it is stale.
+
+Registrations are per machine: credentials travel with sync, the KeePass / Bitwarden / Infisical registrations do not. On a machine where no store of that kind is registered, the credential shows **unavailable here** in the list and a note in its editor, the status bar lists it under issues (**Open Settings** goes to the right tab), and a VPN login that asks for the password says which credential could not be read and why.
 
 Tips: entries are linked by ID, so renaming or moving them in the manager does not break anything. An OpenConnect VPN profile can take its second password from a TOTP the same way. Keeping the password and the TOTP in one item puts both factors in one place. See [Credentials](Connections-and-Credentials#credentials).
 

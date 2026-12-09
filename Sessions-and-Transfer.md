@@ -215,10 +215,51 @@ If a remote shell exits cleanly (`Ctrl+D`, `exit`, `logout`), the tab closes aft
 
 ### Auto-reconnect
 
-Connections with auto-reconnect on retry with exponential backoff
-after a non-user-initiated drop. UI shows "reconnecting..." hint with
-attempt number. Cancel via the Reconnect button on the pane toolbar
-or by closing the tab.
+Connections with auto-reconnect on retry with exponential backoff when the connection is lost or the shell is killed (a reboot, a kill). A shell you leave yourself (`exit`, `Ctrl+D`), a persistent session opened somewhere else, or a refused Become password is not retried. The pane shows "reconnecting..." with the attempt number. Cancel via the Reconnect button on the pane toolbar or by closing the tab.
+
+<a id="persistent-sessions"></a>
+### Sessions and launchers under a connection
+
+A connection can have rows of its own under it in the tree, each with a name you choose. A row is one of two things:
+
+- a **persistent session**: a shell that keeps running on the server when the connection drops, the laptop sleeps or the app closes, and that you open again later where you left it (a build, a log tail, a long-running tool). It runs inside tmux on the server, so tmux must be installed there.
+- a **launcher** (the box unticked): an ordinary shell opened with the row's own user, directory and command. Every double-click opens a new tab. For example `nginx logs` starting in `/var/log/nginx` next to `app logs` starting in the application's directory, or two rows on one host that switch to two different users to keep two accounts of a tool apart.
+
+**New session...** in the connection's right-click menu adds a row (a launcher named `session`) and selects it. Clicking a row shows its own editor on the right, like a connection's, with **Save**, **Open** and **...** (End session, Remove from tree) in its header; the connection's name above the fields goes back to the connection's settings. Double-click or Enter opens the row. The editor has:
+
+- **Name** - for a persistent session letters, digits, `-` and `_` (up to 40); for a launcher any label up to 60 characters.
+- **Keep running on the server (tmux)** - off by default.
+- **Switch user** - **Become user**, **Method** and **Become password** for this row. Blank means the connection's setting; Method **Off** stays your login user even when the connection switches. See [Become user](#become-user).
+- **Start directory** - where the shell starts; blank is the home directory, `~` is the home of the user the row runs as. A directory that does not exist is reported at the top of the tab (after the notice that tmux is missing, on a host without it) and the shell starts in the home directory.
+- **Command** - run when the row opens, in place of the connection's initial command; blank keeps the connection's. One command per line.
+
+On a persistent session the start directory and command apply when the session starts, not when you attach to one that is already running. A launcher has no status dot and no **End session**: closing its tab ends its shell. The tab of any row is titled `<connection> - <row>`. Rows travel with profile sync and are never published to a catalog.
+
+Persistent sessions in detail:
+
+- **Open** with a double-click or Enter. If this window already shows it, its tab comes to the front. After the row's tmux box or its Become user was changed, a new tab opens with the new settings and the older one keeps running as it was (a change of only the method or password reaches the same session, so its tab still comes to the front). The tab is titled `<connection> - <session>`.
+- **The dot** on the row says where it stands: green, open in this app; hollow yellow, open somewhere else (opening it here takes it over, the other place shows "detached"); grey, running on the server with nobody attached (the tooltip says when it was last active); hollow grey, not running (opening it starts it again). No dot: nothing is connected to that host, so the app does not know.
+- **Closing the tab** only detaches: the session keeps running (on a host without tmux the row opens a plain shell, and closing that tab ends it). **End session** in the row's menu stops it and everything in it. **Remove from tree** drops the row and leaves the session alone. **Rename** renames it on the server too (if the server refuses, for example because a session there already has the new name, the row keeps its name).
+- **Sessions on the server without a row** (started from another machine, or a row removed earlier) show dimmed as *on server* under a connection that lists sessions; right-click to **Add to tree** or **End session**.
+- **Synced.** The rows travel with profile sync, so every machine reaches the same sessions. They are never published to a catalog: a session belongs to one login on the server.
+- **Reconnect, workspaces and restarts** go back into the same session. The initial command runs only when a session starts, never when you attach to one that is already running.
+- **It feels like a normal terminal.** The sessions use a tmux of their own (`tmux -L ssh-tool`, so your own tmux and its settings are untouched) with no status line, no mouse capture and no alternate screen: the wheel, selection and the terminal's scrollback work as usual. One difference: when a program prints a large burst at once, tmux draws only the final screen, so those lines are in the session's own history (`tmux -L ssh-tool attach`, then copy mode) but not in the tab's scrollback.
+- On a host without tmux the row opens a plain shell and says so in the first line. That shell is not persistent: it ends with the connection, and a reconnect opens a new one.
+- With [Become user](#become-user) set, the session runs as that user. Changing the Become user later keeps the rows, but they now reach that user's sessions: a row whose session ran under the previous user shows as not running and opening it starts a new one, while the old session keeps running under the previous user. With Method **su** the state always shows as unknown (the app lists another user's sessions only through `sudo -n`). A tab already open stays attached to the old session until you close it, or until it reconnects after a drop: the reconnect uses the new settings and attaches as the new user.
+
+<a id="become-user"></a>
+### Become user
+
+Set **Become user** in a connection's or folder's **Terminal** tab to work as another user right after login, for example a service account you reach with `sudo -iu app`. The app starts `sudo -iu <user>` (or `su - <user>` with Method **su**) instead of your login shell and answers the password prompt from the vault:
+
+- **sudo** asks for your own password: by default the connection's password is used, or pick a credential under **Become password**.
+- **su** asks for the target user's password: pick a credential holding it, or leave **Ask me** and type it in the terminal.
+- With no password known, the prompt is yours to answer; whether a wrong one is asked again is up to sudo or su. A saved password that sudo or su refuses is not tried again: the switch is cancelled and the tab says why.
+- **End session** and **Rename** of a persistent session run the same switch out of sight: when sudo or su asks for a password and none is known, they stop at once and say that one must be chosen under **Become password** (a switch that asks for none just works).
+- The initial command runs only after the switch, as the new user.
+- `exit` in the target user's shell closes the tab (there is no shell of your own behind it).
+- Works with or without [persistent sessions](#persistent-sessions), and a [row under a connection](#persistent-sessions) can set its own. Published to a catalog under **Become user** in the publish dialog. A shared item (Vaultwarden / Bitwarden) goes as a placeholder each colleague fills; a password from your own vault is never sent, so colleagues set their own **Become password** under My settings.
+- **Password** offers **(inherit)**, the connection's own password (**Ask me** for su), or a credential. Choosing the connection's own password on a connection stops a credential a folder names.
 
 ### Counter
 
