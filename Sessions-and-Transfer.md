@@ -190,20 +190,10 @@ it always requires an individual decision.
 
 ### Interactive username and password / 2FA prompts
 
-ssh-tool does not force every connection to have a stored username and
-credential up front:
+ssh-tool does not force every connection to have a stored username and credential up front:
 
-- **No username?** If a connection (its target host) has no username
-  configured, ssh-tool asks for one when you connect instead of failing.
-  Useful when one key logs into several accounts on a server - leave the
-  username blank and pick it each time.
-- **Password or 2FA at the server's request.** If your stored key is
-  rejected, or the server requires a typed password and/or a
-  verification code (keyboard-interactive / PAM 2FA - e.g. a server
-  offering `publickey,password,keyboard-interactive`), a prompt appears
-  and your answers are passed straight through. Your configured auth
-  (key, saved password, opkssh) is always tried first; the prompt only
-  shows when that is not enough or the server insists.
+- **No username?** If a connection (its target host) has no username configured, ssh-tool asks for one when you connect instead of failing. Useful when one key logs into several accounts on a server - leave the username blank and pick it each time. When a reconnect behind the prompt is cancelled, or the prompt times out, it closes by itself rather than waiting for an answer.
+- **Password or 2FA at the server's request.** If your stored key is rejected, or the server requires a typed password and/or a verification code (keyboard-interactive / PAM 2FA - e.g. a server offering `publickey,password,keyboard-interactive`), a prompt appears and your answers are passed straight through. Your configured auth (key, saved password, opkssh) is always tried first; the prompt only shows when that is not enough or the server insists.
 
 A connection with no credential at all is fully promptable - you are asked for the username, then for whatever the server challenges you with. These prompts apply to the connection's **target host**; jump hosts in a chain still use their configured credentials. Like the host-key modal, the prompt flashes the taskbar and raises an OS notification when ssh-tool is in the background.
 
@@ -215,7 +205,7 @@ If a remote shell exits cleanly (`Ctrl+D`, `exit`, `logout`), the tab closes aft
 
 ### Auto-reconnect
 
-Connections with auto-reconnect on retry with exponential backoff when the connection is lost or the shell is killed (a reboot, a kill). A shell you leave yourself (`exit`, `Ctrl+D`), a persistent session opened somewhere else, or a refused Become password is not retried. The pane shows "reconnecting..." with the attempt number. Cancel via the Reconnect button on the pane toolbar or by closing the tab.
+Connections with auto-reconnect on retry with exponential backoff when the connection is lost or the shell is killed (a reboot, a kill). A shell you leave yourself (`exit`, `Ctrl+D`), a persistent session opened somewhere else, or a refused Become password is not retried. The pane shows "reconnecting..." with the attempt number. Cancel via the Reconnect button on the pane toolbar or by closing the tab. Cancel ends the attempt at once, also one stuck on a server that accepted the login but never opened the shell.
 
 <a id="persistent-sessions"></a>
 ### Sessions and launchers under a connection
@@ -229,6 +219,7 @@ A connection can have rows of its own under it in the tree, each with a name you
 
 - **Name** - for a persistent session letters, digits, `-` and `_` (up to 40); for a launcher any label up to 60 characters.
 - **Keep running on the server (tmux)** - off by default.
+- **Icon** - a built-in icon and colour for the row, or an uploaded image, as connections have. The row then shows it in front of the name, with a small mark after the name for its type (a terminal for a persistent session, a play sign for a launcher). Blank keeps the type icon in front.
 - **Switch user** - **Become user**, **Method** and **Become password** for this row. Blank means the connection's setting; Method **Off** stays your login user even when the connection switches. See [Become user](#become-user).
 - **Start directory** - where the shell starts; blank is the home directory, `~` is the home of the user the row runs as. A directory that does not exist is reported at the top of the tab (after the notice that tmux is missing, on a host without it) and the shell starts in the home directory.
 - **Command** - run when the row opens, in place of the connection's initial command; blank keeps the connection's. One command per line.
@@ -246,6 +237,8 @@ Persistent sessions in detail:
 - **It feels like a normal terminal.** The sessions use a tmux of their own (`tmux -L ssh-tool`, so your own tmux and its settings are untouched) with no status line, no mouse capture and no alternate screen: the wheel, selection and the terminal's scrollback work as usual. One difference: when a program prints a large burst at once, tmux draws only the final screen, so those lines are in the session's own history (`tmux -L ssh-tool attach`, then copy mode) but not in the tab's scrollback.
 - On a host without tmux the row opens a plain shell and says so in the first line. That shell is not persistent: it ends with the connection, and a reconnect opens a new one.
 - With [Become user](#become-user) set, the session runs as that user. Changing the Become user later keeps the rows, but they now reach that user's sessions: a row whose session ran under the previous user shows as not running and opening it starts a new one, while the old session keeps running under the previous user. With Method **su** the state always shows as unknown (the app lists another user's sessions only through `sudo -n`). A tab already open stays attached to the old session until you close it, or until it reconnects after a drop: the reconnect uses the new settings and attaches as the new user.
+
+**On dynamic inventory hosts.** A host from a dynamic folder (Proxmox, Hetzner, Ansible, ...) takes rows the same way: **New session...** in its right-click menu, the same editor, the same dot, **Open** and **End session**. They connect the way the host itself does (the folder's credential, jump host or bastion and network, and what is remembered for the host). The rows are kept per host by the provider's own id, so a refresh keeps them and every machine sharing the profile sees them; a host the provider no longer lists loses them, as it loses its remembered settings. A host that is only hidden (a filter, a stopped VM with **Hide stopped**) keeps them. **Pin as connection** copies the rows to the new connection; a session already running on the server stays under the host, since the tmux name is built from its owner.
 
 <a id="become-user"></a>
 ### Become user
@@ -411,11 +404,9 @@ local clipboard to the remote), and **Reconnect**.
 
 ### Proxmox VM / LXC console
 
-On a Proxmox dynamic-inventory entry (a VM or container), the detail
-pane shows **Open console**. It reuses the dynamic folder's API token -
-the app calls Proxmox's `vncproxy` + `vncwebsocket` for you and honours
-the folder's `insecure_skip_verify` for self-signed clusters. Works for
-QEMU VMs and LXC containers.
+On a Proxmox dynamic-inventory entry (a VM or container), the detail pane shows **Open console**. It reuses the dynamic folder's API token - the app calls Proxmox's `vncproxy` + `vncwebsocket` for you and honours the folder's `insecure_skip_verify` for self-signed clusters. Works for QEMU VMs and LXC containers.
+
+The console takes the same route as the folder's inventory refresh: the network profile set for the provider API, else the folder's own **Network** setting; **Direct** goes out directly. Opening a console may start that tunnel, and the tunnel stays up while the console is open.
 
 ### Generic VNC (your own hosts)
 

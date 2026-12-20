@@ -137,6 +137,10 @@ If a jump host genuinely cannot see part of a customer's estate, give
 that segment its own forward. The extra window is correct there, not
 a workaround.
 
+### Forwards on dynamic inventory hosts
+
+A host from a dynamic folder (Proxmox, Hetzner, Ansible, ...) takes forwards and bookmarks too, in the **Port forwards** section of its detail pane. They work as on a saved connection: **Start** on an open session, **Connect & start** connects the host first (its folder's credential, jump host and network, and what is remembered for it), **Auto-start** starts one whenever the host connects, and a forward that was running comes back after an automatic reconnect. A bookmark with **In tree** shows as a row under the host, and Ctrl+K finds the forwards and bookmarks by the host's name. They are kept per host by the provider's own id, so a refresh keeps them and every machine sharing the profile sees them; a host the provider no longer lists loses them, as it loses its sessions and remembered settings. **Pin as connection** copies them to the new connection. Not on inventory hosts: tunnel mode (no tab) and the Tunnels panel, which need a saved connection; pin the host for that.
+
 <a id="tunnel-connections"></a>
 ### Tunnel connections (no tab)
 
@@ -421,12 +425,7 @@ its tab, so you can always see at a glance which sessions the LLM can
 see. Shared sessions are listed (and revocable) in Settings, and
 every grant is dropped automatically when the session disconnects.
 
-Everything the LLM does (run / type / connect / read) is recorded in
-the **LLM activity** panel - open it from the robot icon in the status
-bar (all sessions) or from a session's Share-with-LLM popover (that
-session). Each entry shows the command, whether it auto-ran or needed
-your approval, the exit status, and the captured output. It can also
-be kept in the persistent audit log (a toggle in LLM settings).
+Everything the LLM does (run / type / connect / read) is recorded in the **LLM activity** panel - open it from the robot icon in the status bar (all sessions) or from a session's Share-with-LLM popover (that session). Each entry shows the command, whether it auto-ran or needed your approval, the exit status, and the captured output. Click an entry to open it: next to the output it keeps what the LLM said the command does (marked as not verified) and what ssh-tool saw in the command, as the approval prompt showed them, so later you can compare the LLM's claim with what actually ran - for a denied command too. A warning mark on the line means ssh-tool listed risks for it. The activity can also be kept in the persistent audit log (a toggle in LLM settings); the explanation and the risks are kept there with the command, the output only when you turn that on. For a database statement whose password the log hides, the explanation is not kept either (the entry says so), since it often repeats the password.
 
 For a system prompt that teaches your LLM client how to use these
 tools well and safely (start with `list_sessions`, treat terminal
@@ -527,9 +526,7 @@ tunnel** (under General) sets how long they linger: right away,
 1 minute to 4 hours, or never (default 2 minutes). A profile's Overview
 has **Stop when idle** to override it for that profile; **Global** follows
 the General setting. A change applies to idle tunnels at once.
-Dynamic-inventory folders can fetch their provider API through a
-profile too (for a Proxmox reachable only over the VPN); a background
-refresh never starts a tunnel by itself.
+Dynamic-inventory folders can fetch their provider API through a profile too (for a Proxmox reachable only over the VPN); a background refresh never starts a tunnel by itself. A Proxmox console you open goes the same way and counts as a session: its tunnel does not idle-stop while the console is open.
 
 ### Connect policy
 
