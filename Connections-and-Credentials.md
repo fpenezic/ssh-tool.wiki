@@ -798,8 +798,9 @@ used and marked **stale** rather than breaking a connect. The cache is
 sealed with your vault, and decrypted vaults are wiped from memory the
 moment the vault locks.
 
-Sign-in is API-key only (no email/password or interactive 2FA login),
-and the server needs a certificate your OS trusts.
+Sign-in is API-key only (no email/password or interactive 2FA login), and the server needs a certificate your OS trusts: with your own CA, add its certificate to the system's trusted ones.
+
+Accounts with Bitwarden's newer encryption (V2), which Vaultwarden 1.38 and later gives to new accounts, are read like the older ones.
 
 **On several machines**: server registrations stay on each machine, while credentials travel with profile sync. A credential made on another machine uses the server registered here that holds its item, even when that server was registered separately. A master password that is not stored on this machine is reported as such, not as a locked vault.
 
